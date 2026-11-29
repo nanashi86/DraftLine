@@ -47,7 +47,7 @@ describe('The Welcome page', () => {
     assert.match(html, /<h2 class="title" id="inside-title">Everything you need to write<\/h2>/);
     for (const line of [
       "Tab and Enter guide you through screenplay elements. Hollywood pagination handles dialogue splits with (MORE) and (CONT'D), with page counts that match your PDF.",
-      'Organize your story with a Scene Board of index cards structured across three or four acts. A Story Bible and character bios, beside the script whenever you want them.',
+      'Outline your beats before you write, or organize the scenes you have, on a Scene Board of index cards across three or four acts. A Story Bible and character bios, beside the script whenever you want them.',
       'Refine your script with Format Doctor and Dialogue Tuner. Compare snapshots, organize scene breakdowns, schedule shooting days on the stripboard, budget the production, and run reports.',
       'No account required. Write offline on your computer or phone. Import and export Final Draft (.fdx) and Fountain files, create PDFs, and keep control of your scripts.',
     ]) assert.ok(html.includes(`<p>${line}</p>`), line);

@@ -23,8 +23,10 @@ production budgeting, all worked out from the script.
 - **Strict 54-line Hollywood pagination engine.** Pages break the way a production reads them: 54 lines per page in
   12pt Courier, with (MORE) / (CONT'D) across page breaks, so one page stays roughly one minute of screen time.
 - **Integrated 4-act index card beat board.** The Scene Board lays your story out as index cards in four acts (Setup,
-  Escalation to Midpoint, Fall & Crisis, Climax & Resolution) or three, imports cards from your scenes, and shows each
-  act's pacing against its target.
+  Escalation to Midpoint, Fall & Crisis, Climax & Resolution) or three. A traditional beat board and a
+  screenplay-linked scene organizer in one: outline before you write, restructure as you go. Write beat cards before
+  there's a script, or import a card for each scene you've written; scene cards stay linked to their scenes, and Live
+  Act Pacing tracks each act's length against its target.
 - **Local-first privacy with IndexedDB persistence (zero telemetry, zero remote database storage).** Scripts are saved
   in your browser's own database, or in a folder you link (Google Drive, Dropbox, OneDrive or a local disk). The editor
   sends nothing about you or your writing anywhere (the one exception: Table Read with an online voice, and only after
@@ -210,6 +212,9 @@ Find works and Replace is off.
 
 ## Scene Board
 
+Beat-first outlining and Live Act Pacing: outline before you write, restructure as you go. Plan story beats, shape
+emotional arcs, organize screenplay scenes and track your script's pacing in one board.
+
 Three workspace views from the toolbar (or **Alt+B** to cycle): **Page** (script only), **Split** (script + board,
 the page auto-fits its half) and **Board** (full-width).
 
@@ -218,6 +223,8 @@ the page auto-fits its half) and **Board** (full-width).
   then the 2B cards. Dropping a card above the divider makes it 2A, below makes it 2B, so switching modes never
   moves or loses a card. The choice is remembered.
 - **+ Add Card** appends an index card: headline, synopsis / emotional beat, and a tag (Plot, Subplot, Character, Theme).
+  Cards you add are your own beats: they stand on their own, so you can outline the story on the board before writing
+  a page.
 - Drag a card by its grip (native HTML5 drag-and-drop, no libraries) to reorder or move between acts.
   With the grip focused, **arrow keys** move the card too. Deleting a card offers **Undo** for a few seconds.
 - **Export Outline** downloads a Fountain outline (`# Act`, `## Beat`, `= synopsis`) or Markdown, using whichever
@@ -235,6 +242,9 @@ the page auto-fits its half) and **Board** (full-width).
   A scene card shows its scene and page (**Sc 12 · p. 34 ↗**); click it (or the card) to jump to that scene in the
   editor. Populating again moves scene cards to their acts, adds cards for new scenes and keeps your edits and your
   own cards. Every populate can be undone from the toast.
+  Import Scenes works one way, from the script to the board. It never turns your own beat cards into scenes and doesn't
+  match them to scenes you write later, so a beat you've since written can be deleted or kept beside its scene card.
+  Only scene cards move scenes in the script and count toward pacing.
 - **Act 2 lane memory:** every card remembers whether it's 2A or 2B, so switching **3 Acts ↔ 4 Acts** never moves a
   card — the Midpoint divider you set in the 3-Act view is exactly where 2A ends in the 4-Act view. Placing scenes in
   the 3-Act view gives Act 2 scenes their lane from the 50% page.
