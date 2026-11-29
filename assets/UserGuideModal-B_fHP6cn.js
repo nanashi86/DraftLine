@@ -1,4 +1,4 @@
-import{i as e,t}from"./react-DgawKyfb.js";import{i as n,n as r,r as i}from"./beats-Dy44gC7O.js";import{$ as a,$t as o,An as s,Dn as c,Gt as l,Ht as u,I as d,Kt as f,Nn as p,On as m,Qt as h,R as g,S as _,Vt as v,Xt as y,Yt as b,Zt as x,b as S,cn as ee,dn as te,et as ne,f as re,hn as ie,kn as ae,ln as oe,m as se,n as C,nn as w,on as T,p as E,qt as D,r as O,sn as k,un as A}from"./index-N3Iyx2iZ.js";/* empty css                  */var j=e(),M=`# DraftLine User Guide
+import{i as e,t}from"./react-DgawKyfb.js";import{i as n,n as r,r as i}from"./beats-Dy44gC7O.js";import{$ as a,$t as o,An as s,Dn as c,Gt as l,Ht as u,I as d,Kt as f,Nn as p,On as m,Qt as h,R as g,S as _,Vt as v,Xt as y,Yt as b,Zt as x,b as S,cn as ee,dn as te,et as ne,f as re,hn as ie,kn as ae,ln as oe,m as se,n as C,nn as w,on as T,p as E,qt as D,r as O,sn as k,un as A}from"./index-FCBYu3FY.js";/* empty css                  */var j=e(),M=`# DraftLine User Guide
 
 DraftLine is a distraction-free screenwriting app that runs in your browser. It writes in Courier Prime at 12 pt with standard screenplay margins, saves as you type, and works offline. This guide covers everything from your first scene heading to the final PDF.
 
@@ -342,7 +342,7 @@ The **Scene Board** (formerly the Beat Board; **Board** or **Split** view) lays 
 - Each card has a headline, a synopsis and colour tags: {{board.tags}}. Click a tag in the legend to show only those cards.
 - **Value Shift** (the **+/−** button on a card) records how the scene's emotional charge turns: **+ / −** (a setback), **− / +** (a small win or insight), or **+ / +** and **− / −**, which are marked as warnings because the scene doesn't turn. It's saved with the project.
 - **Analyze Value Shifts** (beside Import Scenes) reads every scene and suggests its Value Shift. It compares the opening quarter of the scene's Action and Dialogue with the closing quarter: calm, help and agreement count as **+**; threats, obstacles and tension as **−**, and at the end, interruptions, weapons, violence, sudden exits and discoveries count double. The list shows each scene's number, slugline, the suggested shift and the card's current one. Hover a suggestion to see the words it's based on; **weak** means the scene gave little to go on. ✓ sets one card, **Apply to All Cards** sets every linked card (with Undo). Scenes without a card need **Import Scenes** first. It's a word-level reading, so treat it as a second opinion.
-- **+ Add Card** adds a card to a column. Drag cards by their grip to reorder them or move them between acts.
+- **+ Add Card** adds a card to a column. Cards you add are your own beats, not tied to the script, so you can outline the story on the board before you write a page. Drag cards by their grip to reorder them or move them between acts.
 - The number beside a card's grip is its place on the board. When a headline starts with that same number ("1. INT. STATION SIX - NIGHT" on card 1), the board doesn't repeat it: the card shows **1** beside **INT. STATION SIX - NIGHT**. It's still in the saved title (and the outline exports); if the card moves, the number shows again.
 - In **Split**, act columns stay at least wide enough to read, even with Story Bible or Characters open; when they don't all fit, scroll the board sideways. Headlines wrap between words, never in the middle of one.
 
@@ -354,13 +354,15 @@ The **Scene Board** (formerly the Beat Board; **Board** or **Split** view) lays 
 - **Manually Assign…** lets you say which scenes belong to each act (for example 1–12, 13–40, 41–55). The boxes open with your board as it is now (when every scene has a card), otherwise with the Auto-Distribute split. Nothing moves until you **Apply**.
 - **Clear Board…** removes every card (the script isn't touched), with Undo. Use it when you'd rather start the board over.
 
-Running Import Scenes again keeps your linked cards and your edits to them: they just move to their new acts, and new scenes get new cards.
+Running Import Scenes again keeps your linked cards and your edits to them: they just move to their new acts, and new scenes get new cards. Your own cards stay where they are.
+
+Import Scenes works one way, from the script to the board. It never turns your own beat cards into scenes and doesn't match them to scenes you write later, so a beat you've since written can be deleted or kept beside its scene card. Only linked cards move scenes in the script.
 
 Moving a linked card also moves its scene in the script (one undo step). A card stays linked when you rename or retype its scene heading: if the heading comes back as a new line in the same place, the card finds it again. It also keeps its link when you replace the script with **Load into Editor**, as long as the card's title is still the generated "12. INT. HOUSE - NIGHT" one or the scene is in the same place between its neighbours. A card shows **Scene removed** only when its scene is really gone.
 
 ### Pacing distribution
 
-Once cards are linked to scenes, each act column shows how many pages its scenes add up to and what share of the script that is, for example "24 pgs · 25%". An arrow appears when an act runs more than {{board.tolerance}} points away from its usual share: **↑** when it runs long, **↓** when it runs short (3 acts: {{board.targets.3}}; 4 acts: {{board.targets.4}}). Hover the badge for details.
+Once cards are linked to scenes (your own beat cards don't count), each act column shows how many pages its scenes add up to and what share of the script that is, for example "24 pgs · 25%". An arrow appears when an act runs more than {{board.tolerance}} points away from its usual share: **↑** when it runs long, **↓** when it runs short (3 acts: {{board.targets.3}}; 4 acts: {{board.targets.4}}). Hover the badge for details.
 
 ### Outline export
 
