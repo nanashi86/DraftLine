@@ -1331,6 +1331,7 @@ function Workspace({ boot }) {
     };
   };
   const adoptNoted = useRef(0);
+  const pendingCaret = useRef(null); // { caret, acts }: a caret waiting to be put back (adoptFromOtherTab)
   /** Show `rec` (another tab's newer save of the open script) in place: same view, scroll, zoom and caret. */
   const adoptFromOtherTab = useCallback((rec, { quiet = false } = {}) => {
     if (isNewerProject(rec)) {
@@ -1338,8 +1339,12 @@ function Workspace({ boot }) {
       return;
     }
     const a = document.activeElement;
-    const caret = a?.matches?.('.sheet textarea[data-id]')
-      ? { id: a.dataset.id, part: a.dataset.part ?? null, start: a.selectionStart, end: a.selectionEnd } : null;
+    // Several saves can arrive before this tab draws again (a background tab draws nothing): the
+    // caret on screen is then the one the last version's text left at its end, not the writer's.
+    // Until the writer acts, the caret still waiting to go back is the one to keep.
+    const waiting = pendingCaret.current?.acts === userActs.current ? pendingCaret.current.caret : null;
+    const caret = waiting || (a?.matches?.('.sheet textarea[data-id]')
+      ? { id: a.dataset.id, part: a.dataset.part ?? null, start: a.selectionStart, end: a.selectionEnd } : null);
     projects.track(rec);
     folderSync.adopt(rec.id, rec.updatedAt); // the folder copy that tab wrote is in step, not a conflict
     const doc = toDoc(rec);
@@ -1366,8 +1371,12 @@ function Workspace({ boot }) {
       });
     });
     clearJournal(LOCAL, TAB_ID);
+    const mine = caret ? { caret, acts } : null;
+    pendingCaret.current = mine;
     if (caret) {
       requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (pendingCaret.current !== mine) return; // a later save took over the same caret
+        pendingCaret.current = null;
         if (userActs.current !== acts) return; // the writer has moved the caret or typed since: theirs stands
         const el = document.querySelector(`.sheet textarea[data-id="${CSS.escape(caret.id)}"]${caret.part != null ? `[data-part="${CSS.escape(caret.part)}"]` : ''}`);
         if (!el) return;

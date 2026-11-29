@@ -20,6 +20,13 @@ All notable changes to DraftLine are recorded here. The format follows [Keep a C
   3, so a thinking pause mid-scene isn't taken for a break. Every other tip, and when tips may appear at all, is
   unchanged.
 
+### Fixed
+
+- **The same script in two tabs: your cursor stays put when several saves arrive at once.** A tab with nothing
+  unsaved already took another tab's newer version in place and put the cursor back where it was. If two or more
+  saves arrived before that tab drew again (it was in the background while you worked in the other one), the
+  cursor ended up at the end of a line instead. It now goes back to where you left it.
+
 ## [0.12.0] - 2026-11-25
 
 ### Added

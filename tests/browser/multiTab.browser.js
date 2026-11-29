@@ -92,13 +92,20 @@ describe('the same script in two tabs', () => {
     const { ctx, a, errors } = await profile();
     try {
       const b = await tab(ctx, errors, 'B');
+      await a.bringToFront();
       await line(a).click(); // A: caret in the dialogue line, nothing typed
       await a.keyboard.press('Home');
+      // The writer goes to tab B and saves there twice, then comes back to A. (Headless Chromium draws
+      // frames only for the tab in front, as a real browser does for the tab you're looking at: A puts
+      // its caret back on its first frame after taking B's version, so the check is made back in A.)
+      await b.bringToFront();
       await type(b, ' B1');
       await saveNow(b);
       await type(b, ' B2');
       await saveNow(b);
-      await a.waitForTimeout(800);
+      await b.waitForTimeout(800);
+      await a.bringToFront();
+      await a.waitForTimeout(200);
       assert.equal(await dialogue(a), `${LINE} B1 B2`, 'A shows B’s version');
       assert.equal(await dialog(a).count(), 0, 'no dialog');
       assert.equal(await a.locator('.toast', { hasText: 'Updated with changes from another tab' }).count(), 1);
