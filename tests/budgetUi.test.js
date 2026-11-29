@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  METHOD_CHOICES, amountField, basisDetail, basisShort, currencyChoices, parsePercent, parseQuantity, parseRate, perLabel, suggestCurrency,
+  METHOD_CHOICES, addsNothing, amountField, basisDetail, basisShort, currencyChoices, parsePercent, parseQuantity, parseRate, perLabel, suggestCurrency,
 } from '../src/lib/budgetUi.js';
 import { METHODS, budgetModel, budgetRowsFor, rowVariants, setCurrency, setLine } from '../src/lib/budget.js';
 import { addNeed, deleteElement, normalizeProduction, setNeed } from '../src/lib/productionData.js';
@@ -159,5 +159,45 @@ describe('how the Budget is wired', () => {
     const ws = read('components/planning/PlanningWorkspace.jsx');
     assert.match(ws, /budget=\{budgetOf \? budgetOf\(need\.id\) : null\}/);
     assert.match(ws, /budgetRowsFor\(production, allRows, schedule \? scheduleModel\(allRows, schedule\) : null, \{ kind: 'element', id \}\)/);
+  });
+});
+
+describe('a priced row that adds nothing is told apart from free and unknown', () => {
+  const r = (o) => ({ total: 0, rate: 10000, flags: [], ...o });
+  it('only a rate above 0 with a total of exactly 0', () => {
+    assert.equal(addsNothing(r({ rate: 0 })), null, 'confirmed free');
+    assert.equal(addsNothing(r({ total: null })), null, 'unknown');
+    assert.equal(addsNothing(r({ rate: null, total: null })), null, 'unpriced');
+    assert.equal(addsNothing(r({ total: 5000 })), null, 'adds something');
+    assert.deepEqual(addsNothing(r({})), { incomplete: false }, 'a known 0 (in no scene now)');
+  });
+  it('incomplete when scheduling, a quantity or days are still to come', () => {
+    for (const f of ['unscheduled', 'needsSchedule', 'missingQty', 'missingDays']) assert.deepEqual(addsNothing(r({ flags: [f] })), { incomplete: true }, f);
+    assert.deepEqual(addsNothing(r({ flags: ['notInScript'] })), { incomplete: false });
+  });
+  it('from the real model: a day rate whose scenes aren’t on a shooting day', () => {
+    let p = normalizeProduction({ version: 1, scenes: {} });
+    p = addNeed(p, 's1', 'props', { name: 'Lantern' }).production;
+    const r = addNeed(p, 's2', 'props', { name: 'Map' }); p = r.production;
+    p = setCurrency(p, 'USD').production;
+    p = setLine(p, null, { source: { kind: 'element', id: r.id }, method: 'day', rate: 10000 }).production;
+    const rows = [
+      { id: 's1', number: 1, heading: 'EXT. HARBOR - DAY', location: 'HARBOR', eighths: 8, cast: [] },
+      { id: 's2', number: 2, heading: 'INT. FERRY - DAY', location: 'FERRY', eighths: 8, cast: [] },
+    ].map((x) => ({ ...x, needs: sceneNeeds(p.scenes[x.id], p.elements) }));
+    const d = addDay(null);
+    const sched = moveScene(d.schedule, 's1', d.dayId); // s2 (the Map's scene) on no day yet
+    const map = budgetModel(p, rows, scheduleModel(rows, sched)).sections.flatMap((x) => x.rows).find((x) => x.name === 'Map');
+    assert.equal(map.total, 0, 'the model is unchanged: a known 0 for now');
+    assert.deepEqual(addsNothing(map), { incomplete: true });
+    assert.equal(basisShort(map, p.budget.lines[map.lineId]), 'Not scheduled');
+  });
+  it('the table mutes it and explains it; the Basis warns when it’s only for now; the popover keeps the full account', () => {
+    const v = read('components/planning/BudgetView.jsx');
+    assert.match(v, /const nothing = addsNothing\(r\);/);
+    assert.match(v, /r\.unresolved \|\| nothing \? ' bud-muted' : ''/);
+    assert.match(v, /nothing \? `Adds nothing: \$\{basisDetail\(r\)\}`/);
+    assert.match(v, /nothing\?\.incomplete \? ' bud-warn' : ''/);
+    assert.match(read('components/planning/BudgetRowPopover.jsx'), /basisDetail\(r\)/);
   });
 });

@@ -7,7 +7,7 @@ import { HIDDEN, useDismiss, useFloating, useFocusWhenPlaced } from './floating.
 import { SECTIONS, budgetModel, removeFee, setBudgetSettings, setCurrency, setFee, setLine } from '../../lib/budget.js';
 import { addSite, mapPlace } from '../../lib/productionData.js';
 import {
-  amountField, basisDetail, basisShort, currencyChoices, currencyName, money, parsePercent, parseQuantity, parseRate, perLabel, percentText, suggestCurrency,
+  addsNothing, amountField, basisDetail, basisShort, currencyChoices, currencyName, money, parsePercent, parseQuantity, parseRate, perLabel, percentText, suggestCurrency,
 } from '../../lib/budgetUi.js';
 import { scheduleModel } from '../../lib/schedule.js';
 import './BudgetView.css';
@@ -408,6 +408,7 @@ const namesOf = (ids, production) => (ids || []).map((id) => {
 function BudgetRow({ r, line, currency, locale, readOnly, notify, onOpen, onRate }) {
   const basis = basisShort(r, line);
   const zero = r.rate === 0;
+  const nothing = addsNothing(r); // priced, but 0 for now: muted, with the reason (the Basis says it too)
   return (
     <div className={`bud-row${r.unresolved ? ' is-review' : ''}`} role="row" data-budget-key={r.key}>
       <span role="cell" className="bud-item">
@@ -416,7 +417,7 @@ function BudgetRow({ r, line, currency, locale, readOnly, notify, onOpen, onRate
         </button>
         {r.note && <span className="bud-note">{r.note}</span>}
       </span>
-      <span role="cell" className={`bud-basis${r.unresolved || r.flags.includes('invalid') ? ' bud-warn' : ''}`} title={basisDetail(r)}>{basis}</span>
+      <span role="cell" className={`bud-basis${r.unresolved || r.flags.includes('invalid') || nothing?.incomplete ? ' bud-warn' : ''}`} title={basisDetail(r)}>{basis}</span>
       <span role="cell" className="bud-rate">
         <RateField
           amount={r.rate}
@@ -429,7 +430,7 @@ function BudgetRow({ r, line, currency, locale, readOnly, notify, onOpen, onRate
           onCommit={onRate}
         />
       </span>
-      <span role="cell" className={`bud-num bud-total${r.unresolved ? ' bud-muted' : ''}`} title={r.unresolved ? 'Not included until reviewed' : zero ? 'Confirmed free' : undefined}>
+      <span role="cell" className={`bud-num bud-total${r.unresolved || nothing ? ' bud-muted' : ''}`} title={r.unresolved ? 'Not included until reviewed' : zero ? 'Confirmed free' : nothing ? `Adds nothing: ${basisDetail(r)}` : undefined}>
         {r.total === null ? '—' : money(r.total, currency, locale)}
       </span>
     </div>

@@ -423,6 +423,45 @@ describe('Plan → Budget', () => {
     } finally { await ctx.close(); }
   });
 
+  it('a priced row that adds nothing yet is muted and says why; free and unpriced read as before (also by touch)', async (t) => {
+    if (skip) return t.skip(skip);
+    const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+    const { page, errors } = await open(ctx, {
+      build: (ids) => {
+        let p = normalizeProduction({ version: 1, scenes: {} });
+        const need = (i, cat, name) => { const r = addNeed(p, ids[i], cat, { name }); p = r.production; return r.id; };
+        const map = need(4, 'props', 'Harbor map'); // scene 5: on no shooting day
+        const suv = need(0, 'vehicles', 'Black SUV'); // scene 1: on Day 1
+        const lantern = need(0, 'props', 'Lantern');
+        need(0, 'props', 'Wine bottle');
+        const d = addDay(null);
+        p = { ...p, schedule: moveScene(d.schedule, ids[0], d.dayId) };
+        p = setCurrency(p, 'USD').production;
+        p = setLine(p, null, { source: { kind: 'element', id: map }, method: 'day', rate: 10000 }).production;
+        p = setLine(p, null, { source: { kind: 'element', id: suv }, method: 'day', rate: 20000 }).production;
+        p = setLine(p, null, { source: { kind: 'element', id: lantern }, rate: 0 }).production;
+        return JSON.parse(JSON.stringify(p));
+      },
+    });
+    const cell = (name, sel) => row(page, name).locator(sel);
+    assert.equal(await total(page, 'Harbor map'), '$0.00');
+    assert.match(await cell('Harbor map', '.bud-total').getAttribute('class'), /bud-muted/);
+    assert.match(await cell('Harbor map', '.bud-total').getAttribute('title'), /^Adds nothing: .*not scheduled/);
+    assert.equal((await cell('Harbor map', '.bud-basis').textContent()).trim(), 'Not scheduled');
+    assert.match(await cell('Harbor map', '.bud-basis').getAttribute('class'), /bud-warn/);
+    assert.equal(await total(page, 'Lantern'), '$0.00');
+    assert.equal(await cell('Lantern', '.bud-total').getAttribute('title'), 'Confirmed free');
+    assert.doesNotMatch(await cell('Lantern', '.bud-total').getAttribute('class'), /bud-muted/);
+    assert.equal(await total(page, 'Wine bottle'), '—', 'unpriced stays unknown');
+    assert.doesNotMatch(await cell('Black SUV', '.bud-total').getAttribute('class'), /bud-muted/);
+    assert.equal(await total(page, 'Black SUV'), '$200.00');
+    // By touch (no hover): the Basis says it on screen, and the row's popover gives the full account.
+    await row(page, 'Harbor map').locator('.bud-name').click();
+    assert.match(await page.locator('.el-pop-hint').first().textContent(), /not scheduled/);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+
   it('the header with + Cost, at every width from 320 to 1920: nothing overlaps or scrolls sideways', async (t) => {
     if (skip) return t.skip(skip);
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark', locale: 'en-US' });

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   HINTS, HINTS_KEY, HINT_IDLE_MS, HINT_IDS, HINT_MIN_BIOS, HINT_MIN_FINDINGS, HINT_MIN_PAGES, HINT_MIN_SCENES, HINT_MIN_SPEAKERS,
-  HINT_MIN_SPEECHES, HINT_ONBOARD_SETTLE_MS, HINT_OVERLAYS, HINT_PLAN_PAGES, HINT_SESSION_KEY, HINT_SETTLE_MS, ONBOARDING_HINTS,
-  ONBOARDING_KEY, hintCalm, hintRoomFor, hintSettle, hintWanted, markHint, onboardHints, pickHint, readHints, resetHints,
+  HINT_MIN_SPEECHES, HINT_ONBOARD_IDLE_MS, HINT_ONBOARD_SETTLE_MS, HINT_OVERLAYS, HINT_PLAN_PAGES, HINT_SESSION_KEY, HINT_SETTLE_MS, ONBOARDING_HINTS,
+  ONBOARDING_KEY, hintCalm, hintIdle, hintRoomFor, hintSettle, hintWanted, markHint, onboardHints, pickHint, readHints, resetHints,
 } from '../src/lib/hints.js';
 
 const read = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
@@ -60,6 +60,20 @@ describe('feature hints: only at a calm moment', () => {
     assert.equal(hintCalm({ ...base, lastKeyAt: base.now - 500 }), false, 'mid-sentence');
     assert.equal(hintCalm({ ...base, openedAt: base.now - 20000 }), false, 'a script just imported settles first');
     assert.equal(hintCalm({ ...base, busy: true }), false, 'Focus, Viewing, Plan or another corner card');
+  });
+  it('sample and focus wait for a real pause (10 s), not a breath mid-scene; the others keep 3 s', () => {
+    assert.equal(HINT_ONBOARD_IDLE_MS, 10000);
+    for (const id of ONBOARDING_HINTS) assert.equal(hintIdle(id), HINT_ONBOARD_IDLE_MS, id);
+    for (const id of HINT_IDS.filter((x) => !ONBOARDING_HINTS.includes(x))) assert.equal(hintIdle(id), HINT_IDLE_MS, id);
+    const at = { now: 100000, openedAt: 100000 - HINT_ONBOARD_SETTLE_MS, busy: false, settle: hintSettle('focus'), idle: hintIdle('focus') };
+    assert.equal(hintCalm({ ...at, lastKeyAt: at.now - 4000 }), false, 'a 4-second thinking pause');
+    assert.equal(hintCalm({ ...at, lastKeyAt: at.now - 9900 }), false);
+    assert.equal(hintCalm({ ...at, lastKeyAt: at.now - 10000 }), true);
+    assert.equal(hintCalm({ ...at, lastKeyAt: at.now - 10000, busy: true }), false, 'still never in Focus, Viewing or beside another card');
+    assert.equal(hintCalm({ ...at, lastKeyAt: at.now - 10000, openedAt: at.now - 5000 }), false, 'still settles after opening');
+  });
+  it('App checks each hint against its own pause', () => {
+    assert.match(read('App.jsx'), /if \(id && !calm\(hintSettle\(id\), hintIdle\(id\)\)\) return;/);
   });
 });
 
@@ -312,6 +326,6 @@ describe('feature hints: the two for a brand-new writer (the sample, Focus)', ()
     assert.match(app, /sample: true,\s*focus: true,\s*feedback: true, \/\/ ⋮ is in the top bar at every width\s*\}\[activeHint\]/);
     assert.match(app, /useState\(\(\) => onboardHints\(globalThis\.localStorage, boot\.fresh === true\)\)/);
     assert.match(app, /blank: s\.blank, openedBlank: c\.openedBlank/);
-    assert.match(app, /if \(id && !calm\(hintSettle\(id\)\)\) return;/, 'each hint waits its own settle time');
+    assert.match(app, /if \(id && !calm\(hintSettle\(id\), hintIdle\(id\)\)\) return;/, 'each hint waits its own settle time and pause');
   });
 });

@@ -4,6 +4,22 @@ All notable changes to DraftLine are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Changed
+
+- **Paragraphs pasted into Action stay paragraphs.** Text with blank lines between paragraphs, pasted into an
+  Action element, now becomes one Action element per paragraph (as if you'd pressed Enter between them), so each
+  one edits, moves and paginates on its own instead of arriving as one long block. Line breaks inside a
+  paragraph stay; text before and after the caret or selection stays put; Windows and Mac line endings and blank
+  lines at either end are handled; the caret lands after the pasted text; one Ctrl+Z undoes it all. A single
+  paragraph, and every other element, paste exactly as before.
+- **Budget: a priced item that adds nothing yet says so.** When an item has a rate but its total is 0 for now
+  (its scenes aren't on a shooting day, say), the total is muted with the reason on hover, and **Not scheduled**
+  in Basis is shown as a warning. A confirmed-free 0 and an unpriced dash read as before; totals, exports and the
+  costing itself are unchanged.
+- **The first-visit Focus and sample tips wait for a real pause:** 10 seconds after the last keystroke instead of
+  3, so a thinking pause mid-scene isn't taken for a break. Every other tip, and when tips may appear at all, is
+  unchanged.
+
 ## [0.12.0] - 2026-11-25
 
 ### Added

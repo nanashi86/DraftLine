@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import AutoTextarea from './AutoTextarea.jsx';
+import { pasteIntoAction, pasteParagraphs } from '../lib/pasteAction.js';
 import { hasNote } from '../lib/editorialNotes.js';
 import { linePxFor } from '../lib/zoom.js';
 import { lockedKeyAction } from '../lib/lock.js';
@@ -245,7 +246,7 @@ function FindMarks({ text, hits }) {
 
 const Block = memo(function Block({
   block, sceneNumber, isActive, isReading, isHighlighted, isDim, isDense, marginLines, marginGaps,
-  register, observe, onText, onKey, onFocusBlock,
+  register, observe, onText, onKey, onFocusBlock, onPaste = null,
   noteOpen, onOpenNote, locked = false,
   piece = null, split = false, partIndex = 0, hits = null,
   span = null, // phone view: [from, to) — this view holds exactly one page's words of the element
@@ -311,6 +312,7 @@ const Block = memo(function Block({
               ? onText(block.id, block.text.slice(0, from) + e.target.value + block.text.slice(to), from + e.target.selectionEnd, from)
               : onText(block.id, e.target.value))}
             onKeyDown={(e) => onKey(e, block.id)}
+            onPaste={onPaste ? (e) => onPaste(e, block.id) : undefined}
             onFocus={() => onFocusBlock(block.id)}
           />
         </div>
@@ -1002,6 +1004,24 @@ export default function Editor({
     onTextChange(id, text);
   }, [onTextChange]);
 
+  // Paragraphs pasted into Action become separate Action elements (lib/pasteAction.js): one commit,
+  // so one undo step. Any other element, or a single paragraph, keeps the browser's own paste.
+  const handlePaste = useCallback((e, id) => {
+    if (lockedRef.current) return;
+    const cur = blocksRef.current;
+    const idx = cur.findIndex((b) => b.id === id);
+    const b = cur[idx];
+    if (!b || b.type !== 'action') return;
+    const paras = pasteParagraphs(e.clipboardData?.getData('text/plain'));
+    if (!paras) return;
+    e.preventDefault();
+    const el = e.currentTarget;
+    const off = Number(el.dataset.offset || 0); // a phone span view starts partway into the element
+    const r = pasteIntoAction(b, el.selectionStart + off, el.selectionEnd + off, paras);
+    setTypedIn(null);
+    commit(splice(cur, idx, 1, ...r.blocks), { id: r.blocks[r.blocks.length - 1].id, caret: r.caret });
+  }, [commit]);
+
   const handleFocus = useCallback((id) => {
     setTypedIn((t) => (t === id ? t : null));
     onActiveChange(id);
@@ -1385,6 +1405,7 @@ export default function Editor({
           observe={i === 0 ? viewObserve : undefined}
           onText={handleText}
           onKey={handleKeyDown}
+          onPaste={handlePaste}
           onFocusBlock={handleFocus}
           noteOpen={b.id === openNoteId}
           onOpenNote={onOpenNote}

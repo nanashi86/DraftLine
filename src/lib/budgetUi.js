@@ -147,6 +147,17 @@ export function flagWords(r) {
   if (f.has('overflow')) out.push('too large to add up');
   return out;
 }
+/**
+ * A priced row that adds nothing: a rate above zero, a total of exactly 0 (its scenes on no shooting
+ * day, a quantity of 0…). Shown muted, unlike a confirmed-free 0 (rate 0) or an unknown total (—).
+ * `incomplete` when the 0 is only for now: scheduling, a quantity or days still to come.
+ */
+export function addsNothing(r) {
+  if (r?.total !== 0 || !(r.rate > 0)) return null;
+  const f = r.flags || [];
+  return { incomplete: ['unscheduled', 'needsSchedule', 'missingQty', 'missingDays'].some((k) => f.includes(k)) };
+}
+
 export const basisDetail = (r) => [r.basis, ...flagWords(r)].filter(Boolean).join(' · ') || (r.method === 'flat' ? 'flat fee' : '');
 
 const count = (n, word) => `${quantityText(n)} ${word}${n === 1 ? '' : 's'}`;

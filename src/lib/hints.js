@@ -16,7 +16,8 @@
 //   sample        — the script is blank (nothing written yet): the writer may want to look around first
 //   focus         — a script that was blank when it opened now has writing in it: they've started
 //                   (and the Focus button is on the top bar: on a phone it's in ⋮, with nothing to point at)
-// …and only when it's calm: a few seconds after the last keystroke, a minute after the script was
+// …and only when it's calm: a few seconds after the last keystroke (ten for sample and focus, so a
+// first draft's thinking pause mid-scene isn't taken for a break), a minute after the script was
 // opened or imported (ten seconds for sample and focus: a first visit is short), never in Focus or
 // Viewing, never while another corner card is up.
 //
@@ -54,6 +55,8 @@ export const HINT_IDLE_MS = 3000;
 export const HINT_SETTLE_MS = 60000;
 /** The same for the sample and focus hints, which come in a writer's first minutes. */
 export const HINT_ONBOARD_SETTLE_MS = 10000;
+/** Quiet time before the sample and focus hints: a real pause in a first draft, not a breath mid-scene. */
+export const HINT_ONBOARD_IDLE_MS = 10000;
 
 /**
  * Wording, and where each hint points:
@@ -65,6 +68,7 @@ export const HINT_ONBOARD_SETTLE_MS = 10000;
  *   usedBy  — a click anywhere in this element counts as using the tool (for tools whose use isn't an
  *             app state of its own, like opening the Format stepper's list)
  *   settle  — how long after a script opens before it may show (default HINT_SETTLE_MS)
+ *   idle    — how long after the last keystroke (default HINT_IDLE_MS)
  *   touchText — its wording on a touch screen, where it differs (Focus: no Esc key)
  *   macText — its wording on a Mac, where a shortcut it names reads differently (⌘ for Ctrl)
  *   dismiss / icon — the second button's words (default Got it) and the icon (default the lightbulb)
@@ -131,6 +135,7 @@ export const HINTS = {
     align: 'start',
     beacon: null, // File is always in the top bar
     settle: HINT_ONBOARD_SETTLE_MS,
+    idle: HINT_ONBOARD_IDLE_MS,
     run: true,
   },
   focus: {
@@ -143,6 +148,7 @@ export const HINTS = {
     align: 'end',
     beacon: null, // the Focus button is in the top bar
     settle: HINT_ONBOARD_SETTLE_MS,
+    idle: HINT_ONBOARD_IDLE_MS,
   },
   // Not a tip: asked once, from a writer's third writing session (lib/feedbackPrompt.js has when).
   // Not in HINT_IDS, so it's never counted in About → Tips or brought back by Show tips again.
@@ -232,14 +238,17 @@ export function hintWanted(id, ctx = {}) {
 
 /**
  * Is now a calm moment? now, lastKeyAt, openedAt in ms; busy: Focus, Viewing, a corner card, Plan;
- * settle: how long after opening (a hint's own `settle`, else HINT_SETTLE_MS).
+ * settle: how long after opening (a hint's own `settle`, else HINT_SETTLE_MS); idle: how long after the
+ * last keystroke (a hint's own `idle`, else HINT_IDLE_MS).
  */
-export function hintCalm({ now = 0, lastKeyAt = 0, openedAt = 0, busy = false, settle = HINT_SETTLE_MS } = {}) {
-  return !busy && now - lastKeyAt >= HINT_IDLE_MS && now - openedAt >= settle;
+export function hintCalm({ now = 0, lastKeyAt = 0, openedAt = 0, busy = false, settle = HINT_SETTLE_MS, idle = HINT_IDLE_MS } = {}) {
+  return !busy && now - lastKeyAt >= idle && now - openedAt >= settle;
 }
 
 /** How long after a script opens before hint `id` may show. */
 export const hintSettle = (id) => HINTS[id]?.settle ?? HINT_SETTLE_MS;
+/** How long after the last keystroke before hint `id` may show. */
+export const hintIdle = (id) => HINTS[id]?.idle ?? HINT_IDLE_MS;
 
 /**
  * The hint to show now, or null. states — readHints(); sessionHint — the one shown this session

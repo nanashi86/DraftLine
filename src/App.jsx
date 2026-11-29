@@ -12,7 +12,7 @@ import ExportPdfModal from './components/ExportPdfModal.jsx';
 import Select from './components/Select.jsx';
 import HintCard from './components/HintCard.jsx';
 import {
-  FEEDBACK_HINT, HINTS, HINT_IDS, HINT_ONBOARD_SETTLE_MS, HINT_SESSION_KEY, hintCalm, hintSettle, hintTarget, markHint, onboardHints, pickHint,
+  FEEDBACK_HINT, HINTS, HINT_IDS, HINT_ONBOARD_SETTLE_MS, HINT_SESSION_KEY, hintCalm, hintIdle, hintSettle, hintTarget, markHint, onboardHints, pickHint,
   resetHints,
 } from './lib/hints.js';
 import { projectUntouched, scriptIsBlank } from './lib/blankScript.js';
@@ -2966,7 +2966,7 @@ function Workspace({ boot }) {
     const tick = () => {
       const s = hintNow.current;
       const c = hintClock.current;
-      const calm = (settle) => hintCalm({ now: Date.now(), lastKeyAt: c.lastKeyAt, openedAt: c.openedAt, busy: s.busy, settle });
+      const calm = (settle, idle) => hintCalm({ now: Date.now(), lastKeyAt: c.lastKeyAt, openedAt: c.openedAt, busy: s.busy, settle, idle });
       if (!calm(HINT_ONBOARD_SETTLE_MS)) return; // the shortest wait; each hint's own is checked once it's picked
       let sessionHint = null;
       try {
@@ -2985,7 +2985,7 @@ function Workspace({ boot }) {
         }
         id = pickHint(hintStates, sessionHint, { ...ctx, bioGains: bio.gains });
       }
-      if (id && !calm(hintSettle(id))) return;
+      if (id && !calm(hintSettle(id), hintIdle(id))) return;
       // Nothing else to show, and no card yet this session: the feedback card, at a natural pause.
       if (!id && !sessionHint && !feedbackDone && feedbackWanted({
         sessions: writingSessions(LOCAL), counted: sessionCounted(SESSION), online: globalThis.navigator?.onLine !== false,

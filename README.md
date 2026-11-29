@@ -105,6 +105,8 @@ Each line is a screenplay element. The status bar always shows where Enter and T
 - Typing **(** at the start of an empty Dialogue line makes it a Parenthetical — `()` with the caret inside.
 - **Shift+Tab** cycles the type backwards; **Alt+1…8** sets it directly.
 - **Shift+Enter** adds a line break inside Action or Dialogue.
+- Pasting paragraphs into Action (blank lines between them) makes each one its own Action element, in one undo step;
+  line breaks inside a paragraph stay. Other elements paste as plain text, as before.
 - **Backspace** on an empty Character, Dialogue, Transition, Scene Heading … line first steps it back to Action;
   **Backspace** on an empty Action line (or **Delete** on any empty element) removes it. An empty first element is
   removed and the next one moves up to line 1 of Page 1.
