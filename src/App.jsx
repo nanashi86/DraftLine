@@ -78,6 +78,7 @@ import {
   DICTIONARY_KEY, EMPTY_META, bootLibrary, clearJournal, isNewerProject, projects, revisionOf, revisionToDoc, toDoc, toRecord, writeJournal,
 } from './lib/projectStorage.js';
 import { createTabSync, holdTabLock, newTabId, openTabs } from './lib/tabSync.js';
+import { MIN_CHANGE_CHARS, TRASH_DAYS, createLocalSnapshots, scriptChange } from './lib/localSnapshots.js';
 import { CATEGORIES } from './lib/elements.js';
 import {
   BACKUP_MIME, backupFileName, isBackupFile, mergeBackupDictionary, parseBackup, serializeBackup,
@@ -163,6 +164,8 @@ const SAVE_DEBOUNCE_MS = 500;
 // Folder sync (lib/folderSync.js): an optional linked folder — Google Drive or any local folder —
 // that gets a .draftline copy of each script after every browser save. Its settings (the folder
 // handle, Browser vs Synced Folder) live in the library's IndexedDB settings store.
+// Without a Linked Folder: automatic and safety snapshots, and recently deleted scripts, kept in this browser.
+const localSnaps = createLocalSnapshots(projects);
 const folderSync = createFolderSync({ settings: { get: (k) => projects.getSetting(k), set: (k, v) => projects.setSetting(k, v) } });
 // A folder write goes ahead only for the browser's current version of its script: an older save from
 // any tab, finishing late, never replaces a newer file (folderSync writeProjectNow).
@@ -392,6 +395,8 @@ function Workspace({ boot }) {
   const sync = useSyncExternalStore(folderSync.subscribe, folderSync.getState);
   const [folderSnaps, setFolderSnaps] = useState({ projectId: null, list: [] }); // <folder>/Snapshots files
   const [autoSnapCount, setAutoSnapCount] = useState(0); // bumped per automatic snapshot: the drawer re-reads the folder
+  const rebaselineAuto = useRef(false); // set when another tab's version is taken in place (adoptFromOtherTab)
+  const [localAutos, setLocalAutos] = useState({ projectId: null, list: [] }); // automatic snapshots kept in this browser (no folder)
   // Settings (⋮ → Settings…): null while closed; open, it says where to land — 'top', or the storage block
   // ('storage', or 'folder' for its Linked Folder card) when the status bar or the backup tip opens it.
   const [settingsAt, setSettingsAt] = useState(null);
@@ -413,7 +418,11 @@ function Workspace({ boot }) {
     const mine = new Set(revisions.map((r) => r.id));
     return folderSnaps.list.filter((f) => !mine.has(f.rev.id)).map((f) => ({ ...f.rev, source: 'folder', fileName: f.fileName }));
   }, [sync.active, folderSnaps, projectId, revisions]);
-  const allSnapshots = useMemo(() => [...revisions, ...shownFolderSnaps], [revisions, shownFolderSnaps]);
+  // Automatic snapshots kept in this browser (App Storage): listed with the rest, marked Auto.
+  const shownLocalAutos = useMemo(() => (
+    sync.active || localAutos.projectId !== projectId ? [] : localAutos.list.map((r) => ({ ...r, source: 'auto' }))
+  ), [sync.active, localAutos, projectId]);
+  const allSnapshots = useMemo(() => [...revisions, ...shownFolderSnaps, ...shownLocalAutos], [revisions, shownFolderSnaps, shownLocalAutos]);
   const notesOpen = dock === 'notes';
   const [bibleTab, setBibleTab] = useState(DEFAULT_BIBLE_TAB); // DNA unless you pick another this session
   const [characterTab, setCharacterTab] = useState(() => characterTabFromPrefs(initialPrefs));
@@ -811,6 +820,7 @@ function Workspace({ boot }) {
       // What a synced .draftline file carries beside the project (same as Backup Project).
       fileOptions: { actMode, dictionary: dictOverrides, appVersion: pkg.version },
       folderSnaps: shownFolderSnaps,
+      localAutos: shownLocalAutos,
       projectLocked,
     };
   });
@@ -898,6 +908,15 @@ function Workspace({ boot }) {
       live = false;
     };
   }, [snapshotsOpen, sync.active, projectId, revisions.length, autoSnapCount]);
+  // …and without one, this browser's automatic snapshots.
+  useEffect(() => {
+    if (!snapshotsOpen || sync.active) return undefined;
+    let live = true;
+    localSnaps.list(projectId).then((list) => live && setLocalAutos({ projectId, list }), () => {});
+    return () => {
+      live = false;
+    };
+  }, [snapshotsOpen, sync.active, projectId, autoSnapCount]);
 
   useEffect(() => {
     if (!dirty) return undefined;
@@ -1334,6 +1353,7 @@ function Workspace({ boot }) {
   const pendingCaret = useRef(null); // { caret, acts }: a caret waiting to be put back (adoptFromOtherTab)
   /** Show `rec` (another tab's newer save of the open script) in place: same view, scroll, zoom and caret. */
   const adoptFromOtherTab = useCallback((rec, { quiet = false } = {}) => {
+    rebaselineAuto.current = true;
     if (isNewerProject(rec)) {
       applyProject(rec); // a newer DraftLine's format: opened read-only, as any time
       return;
@@ -1703,9 +1723,22 @@ function Workspace({ boot }) {
    */
   const autoSnapshot = useCallback(async (reason, { force = false } = {}) => {
     const s = latest.current;
-    if (!sync.active) return null;
     if (!force && !changedSince(autoBaseline.current, s)) return null;
     const label = reason ? `Auto · before ${reason}` : 'Auto-snapshot';
+    if (!sync.active) {
+      // In this browser (localSnapshots.js). An interval snapshot waits for a real change: MIN_CHANGE_CHARS of
+      // script, or anything outside the script (Scene Board, Bible, Plan, title page).
+      const base = autoBaseline.current;
+      if (!force && base?.projectId === s.projectId) {
+        const elsewhere = partsOf(s).slice(1).some((x, i) => x !== base.parts[i + 1]);
+        if (!elsewhere && scriptChange(base.parts[0], s.blocks) < MIN_CHANGE_CHARS) return null;
+      }
+      const rev = { ...createRevision(s, { label, pages: s.pages }), auto: true, ...(reason ? { reason } : {}) };
+      autoBaseline.current = { projectId: s.projectId, parts: partsOf(s) };
+      const ok = await localSnaps.add(s.projectId, rev).then(() => true, () => false);
+      if (ok) setAutoSnapCount((n) => n + 1);
+      return ok ? rev.id : null;
+    }
     const rev = createRevision(s, { label, pages: s.pages });
     autoBaseline.current = { projectId: s.projectId, parts: partsOf(s) };
     const { path } = await folderSync.writeAutoSnapshot(rev, { id: s.projectId, title: s.meta.title, createdAt: s.createdAt }, s.fileOptions)
@@ -1717,20 +1750,29 @@ function Workspace({ boot }) {
   useEffect(() => {
     autoBaseline.current = { projectId, parts: partsOf(latest.current) };
   }, [projectId]);
+  // Another tab's version taken in place is the baseline too: the tab that wrote it takes the snapshot, not this one.
+  useEffect(() => {
+    if (!rebaselineAuto.current) return;
+    rebaselineAuto.current = false;
+    autoBaseline.current = { projectId: latest.current.projectId, parts: partsOf(latest.current) };
+  });
   const autoSnapshotRef = useRef(autoSnapshot);
   useEffect(() => {
     autoSnapshotRef.current = autoSnapshot;
   });
   useEffect(() => {
-    if (!sync.active) return undefined;
     const t = setInterval(() => autoSnapshotRef.current(null), AUTO_SNAPSHOT_INTERVAL_MS);
     return () => clearInterval(t);
-  }, [sync.active]);
+  }, []);
 
   const deleteSnapshot = useCallback((id) => {
     const s = latest.current;
-    const rev = getRevision(s.revisions, id) || getRevision(s.folderSnaps, id);
+    const rev = getRevision(s.revisions, id) || getRevision(s.folderSnaps, id) || getRevision(s.localAutos, id);
     setRevisions((list) => removeRevision(list, id));
+    if (getRevision(s.localAutos, id)) {
+      localSnaps.remove(s.projectId, id).catch(() => {});
+      setLocalAutos((l) => ({ ...l, list: l.list.filter((r) => r.id !== id) }));
+    }
     // Its file in <folder>/Snapshots goes too — otherwise it would come back as a folder snapshot.
     folderSync.removeSnapshot(id, s.projectId).then(() => {
       setFolderSnaps((f) => ({ ...f, list: f.list.filter((x) => x.rev.id !== id) }));
@@ -1741,7 +1783,8 @@ function Workspace({ boot }) {
   /** Put snapshot `id` back (one undo step), first snapshotting what's on screen if `keepCurrent`. */
   const restoreSnapshot = useCallback((id, keepCurrent) => {
     const s = latest.current;
-    const rev = getRevision(s.revisions, id) || getRevision(s.folderSnaps, id); // or a file in <folder>/Snapshots
+    // …or a file in <folder>/Snapshots, or an automatic snapshot kept in this browser
+    const rev = getRevision(s.revisions, id) || getRevision(s.folderSnaps, id) || getRevision(s.localAutos, id);
     setRestoreId(null);
     if (!rev) return;
     if (s.projectLocked) {
@@ -1958,7 +2001,11 @@ function Workspace({ boot }) {
         await flushSave();
         applyProject(next);
       }
+      // Without a folder (whose Trash/ keeps the file), the script is kept in this browser for TRASH_DAYS:
+      // Projects → Recently deleted brings it back. Read after any switch above, so it's the last save.
+      const kept = sync.active ? null : await projects.getProject(d.id).catch(() => null);
       await projects.deleteProject(d.id);
+      if (kept) await localSnaps.trash(kept).catch(() => {});
       setLibraryRev((n) => n + 1);
       const folder = await folderSync.removeProject(d.id); // otherwise the folder copy would bring it back
       if (folder.failed.length) {
@@ -1968,11 +2015,22 @@ function Workspace({ boot }) {
       setPendingDelete(null);
       notify(folder.trashed.length
         ? `Deleted “${d.title}” — its file is in ${TRASH_DIR} in “${sync.folderName}”`
-        : `Deleted “${d.title}”`);
+        : kept ? `Deleted “${d.title}” — Projects → Recently deleted keeps it for ${TRASH_DAYS} days` : `Deleted “${d.title}”`, 4200);
     } catch (e) {
       setPendingDelete(null);
       notify(e.message);
     }
+  };
+  /** Projects → Recently deleted → Restore: the script comes back beside the others (never over one). */
+  const untrashProject = async (id) => {
+    const back = await localSnaps.untrash(id).catch(() => null);
+    if (!back) {
+      notify('That script is no longer in Recently deleted');
+      return;
+    }
+    const { record } = await projects.restoreProject(back.record);
+    setLibraryRev((n) => n + 1);
+    notify(`Restored “${record.title?.trim() || 'Untitled'}”`);
   };
   const hardDelete = async () => {
     const d = pendingDelete;
@@ -4009,6 +4067,8 @@ function Workspace({ boot }) {
           onExport={exportProject}
           onDelete={deleteProject}
           onToggleLock={toggleProjectLock}
+          loadTrash={sync.active ? null : () => localSnaps.trashed()}
+          onUntrash={untrashProject}
         />
 
         {settingsAt && (

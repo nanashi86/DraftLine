@@ -168,6 +168,9 @@ export function SnapshotsDrawer({
                   <time dateTime={r.timestamp}>
                     {when(r.timestamp)}
                     {i === 0 && <span className="sn-latest">Latest</span>}
+                    {r.source === 'auto' && (
+                      <span className="sn-latest sn-folder" title="Taken automatically and kept in this browser only: not part of backups">Auto · this browser</span>
+                    )}
                     {r.source === 'folder' && (
                       <span className="sn-latest sn-folder" title={`Found in ${folderName}/Snapshots${r.fileName ? ` (${r.fileName})` : ''} — not in this browser’s copy`}>In folder</span>
                     )}

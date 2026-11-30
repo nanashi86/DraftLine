@@ -375,7 +375,7 @@ describe('Folder sync: wired into the app', async () => {
   it('snapshots are also written to <folder>/Snapshots, listed from it, restorable and deletable', () => {
     assert.match(app, /folderSync\.writeSnapshot\(rev, \{ id: s\.projectId, title: s\.meta\.title, createdAt: s\.createdAt \}, s\.fileOptions\)/);
     assert.match(app, /folderSync\.listSnapshots\(projectId\)\.then/);
-    assert.match(app, /const rev = getRevision\(s\.revisions, id\) \|\| getRevision\(s\.folderSnaps, id\);/);
+    assert.match(app, /const rev = getRevision\(s\.revisions, id\) \|\| getRevision\(s\.folderSnaps, id\) \|\| getRevision\(s\.localAutos, id\);/);
     assert.match(app, /folderSync\.removeSnapshot\(id, s\.projectId\)/);
     assert.match(app, /revisions=\{allSnapshots\}/);
   });
@@ -392,7 +392,7 @@ describe('Folder sync: wired into the app', async () => {
     assert.match(app, /openStorage\(saveStatus\.action === 'link' \? 'folder' : 'storage'\);/);
   });
   it('deleting a script takes its folder file out too (or the folder would bring it back) — after the dialog is confirmed', () => {
-    assert.match(app, /await projects\.deleteProject\(d\.id\);\s*setLibraryRev\(\(n\) => n \+ 1\);\s*const folder = await folderSync\.removeProject\(d\.id\);/);
+    assert.match(app, /await projects\.deleteProject\(d\.id\);\s*if \(kept\) await localSnaps\.trash\(kept\)\.catch\(\(\) => \{\}\);\s*setLibraryRev\(\(n\) => n \+ 1\);\s*const folder = await folderSync\.removeProject\(d\.id\);/);
   });
 });
 
@@ -424,7 +424,7 @@ describe('Deleting a script: a confirmation dialog, Trash instead of erasing', (
     assert.match(app, /onDelete=\{deleteProject\}/);
     // The drawer's own refresh runs when the menu item returns — before the dialog is answered — so
     // the app tells it to re-read once the deletion has actually happened.
-    assert.match(app, /await projects\.deleteProject\(d\.id\);\s*setLibraryRev\(\(n\) => n \+ 1\);/);
+    assert.match(app, /await projects\.deleteProject\(d\.id\);\s*if \(kept\) await localSnaps\.trash\(kept\)\.catch\(\(\) => \{\}\);\s*setLibraryRev\(\(n\) => n \+ 1\);/);
     assert.match(app, /libraryRev=\{libraryRev\}/);
     const drawerSrc = readFileSync(new URL('../src/components/ProjectsDrawer.jsx', import.meta.url), 'utf8');
     assert.match(drawerSrc, /\}, \[open, loadProjects, syncKey, libraryRev\]\);/);

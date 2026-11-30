@@ -396,8 +396,11 @@ snapshot back as one step — Ctrl+Z undoes it. **Compare** opens a read-only co
 the current draft: **Inline** (deleted text struck through in red, added text highlighted in green, retyped elements
 tagged "Action → Scene Heading") or **Side by Side** (the snapshot on the left, the draft on the right). Unchanged
 stretches fold away; the diff (Myers, by element and then by word) runs in a Web Worker, so long scripts never stall
-the editor. **Close Comparison** (or Esc) returns to the list. **Delete** asks once. Snapshots are saved with the script in the browser
-and travel inside .draftline backups.
+the editor. **Close Comparison** (or Esc) returns to the list. **Delete** asks once. Snapshots you take are saved with the script in the browser
+and travel inside .draftline backups. Automatic snapshots (every 15 minutes when the script has really changed, and
+right before Replace All, Fix All, an import, an append or a delete) go to the linked folder's Snapshots, or, without
+a folder, are kept in this browser only (newest 10 of each kind, marked **Auto · this browser**, not in backups).
+Without a folder, a deleted script also waits 30 days in **Projects → Recently deleted**.
 
 ## Projects
 

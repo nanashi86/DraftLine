@@ -6,6 +6,17 @@ All notable changes to DraftLine are recorded here. The format follows [Keep a C
 
 ### Changed
 
+- **Automatic and safety snapshots without a Linked Folder.** Until now they needed a linked folder, which Safari,
+  Firefox and phones can't have, so most writers never got them (and the User Guide's promise of a snapshot before
+  Replace All wasn't kept in App Storage). Now, in App Storage too, DraftLine takes an automatic snapshot every 15
+  minutes when the script has really changed (a few words, not a typo), and always right before Replace All,
+  Format Doctor Fix All, an import or an append. They're kept in this browser, beside the script but not inside it,
+  so autosaves and Backup Project stay as light as before: the newest 10 of each kind per script, marked
+  **Auto · this browser** in View Snapshots. Snapshots you take yourself are untouched and never pruned. With a
+  linked folder nothing changes: automatic snapshots still go to its Snapshots folder, never to both.
+- **A deleted script can come back.** Without a linked folder, deleting a script used to erase it. Now it waits in
+  **Projects → Recently deleted** for 30 days (in this browser), where **Restore** brings it back with its automatic
+  snapshots. A linked folder keeps using its own Trash folder.
 - **No ad tag runs in the editor any more.** Google Ads measurement (Google Tag Manager, with its consent card) moved
   from the editor to the website's Welcome, Features and Compare pages. The tag reads the page it runs on, including
   the page title and, through its automatic data collection, email addresses and phone numbers it finds there, so in
@@ -32,6 +43,8 @@ All notable changes to DraftLine are recorded here. The format follows [Keep a C
 
 ### Fixed
 
+- **Find no longer covers the top bar's menus.** With Find open, the lower items of the ⋮ and File menus sat under
+  the Find card and couldn't be clicked. The card now stays under the toolbar and its menus.
 - **The same script in two tabs: your cursor stays put when several saves arrive at once.** A tab with nothing
   unsaved already took another tab's newer version in place and put the cursor back where it was. If two or more
   saves arrived before that tab drew again (it was in the background while you worked in the other one), the

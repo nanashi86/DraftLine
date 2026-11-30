@@ -5,7 +5,8 @@
   position: sticky;
   top: 0;
   height: 0;
-  z-index: 40;
+  z-index: 28; /* over the scene list (20) and the right-hand drawers (25), under the toolbar and its menus (30):
+                  at 40 it covered the ⋮ and File menus' lower items while Find was open */
 }
 .find-bar {
   position: absolute;

@@ -71,6 +71,8 @@ function RenameInput({ initial, onDone }) {
  */
 export default function ProjectsDrawer({
   open, activeId, live, loadProjects, onClose, onSwitch, onCreate, onRename, onDuplicate, onExport, onDelete, onToggleLock, libraryRev = 0,
+  loadTrash = null, // () → recently deleted scripts kept in this browser [{ id, title, deletedAt }] (no folder linked)
+  onUntrash = null, // (id) → put one back
   sync = null, // folder sync state (lib/folderSync.js): the subtitle, the folder badges and the footer. Where
   // scripts are kept is chosen in Settings → Storage & Backup (components/SettingsModal.jsx), not here.
 }) {
@@ -81,6 +83,7 @@ export default function ProjectsDrawer({
   const [busy, setBusy] = useState(false);
   const panelRef = useRef(null);
   const [now, setNow] = useState(() => Date.now());
+  const [trash, setTrash] = useState([]);
 
   const refresh = useCallback(async () => {
     try {
@@ -116,6 +119,16 @@ export default function ProjectsDrawer({
       cancelAnimationFrame(f);
     };
   }, [open, loadProjects, syncKey, libraryRev]);
+
+  // Recently deleted (App Storage only: a linked folder has its own Trash/).
+  useEffect(() => {
+    if (!open || !loadTrash) return undefined;
+    let live = true;
+    loadTrash().then((t) => live && setTrash(t || []), () => live && setTrash([]));
+    return () => {
+      live = false;
+    };
+  }, [open, loadTrash ? 1 : 0, libraryRev]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!open) return undefined;
@@ -299,6 +312,21 @@ export default function ProjectsDrawer({
             );
           })}
         </ul>
+        {loadTrash && trash.length > 0 && (
+          <details className="pd-trash">
+            <summary>Recently deleted ({trash.length})</summary>
+            <p className="pd-trash-note">Kept in this browser for 30 days, then removed.</p>
+            <ul>
+              {trash.map((t) => (
+                <li key={t.id}>
+                  <span className="pd-trash-title" title={t.title}>{t.title}</span>
+                  <span className="pd-trash-when">Deleted {relativeTime(Date.parse(t.deletedAt), now)}</span>
+                  <button type="button" className="btn btn-outline" onClick={async () => { await onUntrash?.(t.id); setTrash((l) => l.filter((x) => x.id !== t.id)); }} aria-label={`Restore ${t.title}`}>Restore</button>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
         <footer className="pd-foot">
           {sync?.destination === 'folder'
             ? 'Scripts are saved directly to your chosen folder and mirrored locally for instant offline editing.'
