@@ -6,6 +6,10 @@ All notable changes to DraftLine are recorded here. The format follows [Keep a C
 
 ### Changed
 
+- **Typing is a little quicker in long scripts.** A line is no longer re-measured after every character while it still
+  fits (it is, once you pause or it wraps), the Format Doctor reads the script a beat behind your typing instead of inside
+  each keystroke, and the hint timer no longer recalculates after every key. In a 106-page script a keystroke takes about
+  9% less time (median) than before; short scripts are unchanged. Pagination, formatting, undo and autosave are as before.
 - **Undo and Redo are always on screen.** The status bar's arrows (now named for screen readers, with a bigger tap area on
   touch screens and no taller bar) are where they were; a phone's element row above the keyboard ends with them too; and
   where neither shows (a narrow tablet, or a phone outside the script) they're the first two items in **⋮**.

@@ -133,6 +133,6 @@ describe('Format Doctor: stranded at the bottom of a page', () => {
   });
   it('the app hands the Doctor the live layout', () => {
     const app = read('src/App.jsx');
-    assert.match(app, /auditScript\(blocks, \{ skipId: activeId, ignore: ignoredIssues, layout \}\)/);
+    assert.match(app, /auditScript\(auditBlocks, \{ skipId: activeId, ignore: ignoredIssues, layout: auditLayout \}\)/);
   });
 });

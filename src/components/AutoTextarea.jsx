@@ -7,6 +7,9 @@ export default function AutoTextarea({
 }) {
   const inner = useRef(null);
   const queued = useRef(false);
+  const last = useRef(value); // the value this line was last sized for
+  const settle = useRef(0);
+  useEffect(() => () => clearTimeout(settle.current), []);
 
   useLayoutEffect(() => {
     const el = inner.current;
@@ -17,8 +20,21 @@ export default function AutoTextarea({
       if (!queued.current) {
         queued.current = true;
         queueFirstMeasure(el);
-      } else if (!measureTextarea(el, true)) {
-        el.dataset.stale = '1';
+        last.current = value;
+      } else {
+        // One character typed into a line that still fits its height can't change how many lines it needs: no
+        // measuring (which lays the page out twice) until the line overflows, or typing pauses. Any other change
+        // (a deletion, a paste, a replacement) is measured at once, as before.
+        const typed = typeof value === 'string' && typeof last.current === 'string' && value.length === last.current.length + 1
+          && el.offsetParent && el.scrollHeight <= el.clientHeight;
+        last.current = value;
+        if (typed) {
+          clearTimeout(settle.current);
+          settle.current = setTimeout(() => { if (el.isConnected && !measureTextarea(el, true)) el.dataset.stale = '1'; }, 160);
+        } else {
+          clearTimeout(settle.current);
+          if (!measureTextarea(el, true)) el.dataset.stale = '1';
+        }
       }
       return;
     }

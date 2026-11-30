@@ -1,5 +1,5 @@
 import {
-  Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore,
+  Suspense, lazy, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore,
 } from 'react';
 import { flushSync } from 'react-dom';
 import Editor from './components/Editor.jsx';
@@ -1116,7 +1116,10 @@ function Workspace({ boot }) {
   const [ignoredIssues, setIgnoredIssues] = useState(() => new Set());
   const issueKey = (it) => `${it.id}|${it.kind}`;
   // With the layout, the Doctor also flags an element left alone at the foot of a page (pagebottom).
-  const issues = useMemo(() => auditScript(blocks, { skipId: activeId, ignore: ignoredIssues, layout }), [blocks, activeId, ignoredIssues, layout]);
+  // The audit reads the whole script, so it runs a beat behind typing (React does it between keystrokes), not inside one.
+  const auditBlocks = useDeferredValue(blocks);
+  const auditLayout = useDeferredValue(layout);
+  const issues = useMemo(() => auditScript(auditBlocks, { skipId: activeId, ignore: ignoredIssues, layout: auditLayout }), [auditBlocks, activeId, ignoredIssues, auditLayout]);
   // Action density (skim risk): long action paragraphs, from the measured lines when known.
   const density = useMemo(() => actionDensity(blocks, lineMap), [blocks, lineMap]);
   const [densityMode, setDensityMode] = useState(false);
@@ -2995,19 +2998,20 @@ function Workspace({ boot }) {
   const breakSig = useRef(null);
   // The hint whose button was clicked: its card steps aside for the tool's own menu or window.
   const [hintHandedOff, setHintHandedOff] = useState(null);
-  const hintNow = useRef({});
+  const hintNow = useRef(() => ({}));
   const sceneCardCount = beats.filter((b) => b.sceneId).length;
   const shiftedCardCount = beats.filter((b) => b.sceneId && b.valueShift).length;
   const hintBusy = !!(focusMode || isLocked || inPlan || milestone || exportToast || backupTipShown);
   useEffect(() => {
-    hintNow.current = {
+    // What the hint timer needs, worked out when it asks (every few seconds), not after every keystroke.
+    hintNow.current = () => ({
       scenes: scenes.length, pages: layout.pageCount, sceneCards: sceneCardCount, shiftedCards: shiftedCardCount,
       findings: showFormatStepper ? issues.filter((it) => !formatHidden.has(issueKey(it))).length : 0,
       speakerCount: analysis.characterList.length,
       speeches: analysis.characterList.reduce((n, c) => n + c.lines, 0),
       busy: hintBusy, characters, blocks, speakers, blank: scriptIsBlank(blocks),
       focusOnBar: focusShowing(), // on a phone Focus is in ⋮: no button to point at
-    };
+    });
     // A natural break, for the feedback card: a panel, a dialog or Projects just closed, or Write ⇄ Plan.
     const sig = { dock, projects: drawerOpen, workspace, dialogs: document.querySelectorAll('dialog[open]').length };
     const was = breakSig.current;
@@ -3053,7 +3057,7 @@ function Workspace({ boot }) {
     if (allHintsFinished || activeHint) return undefined;
     let bio = { blocks: null, characters: null, gains: 0 }; // Populate Bio's dry run, redone only when the script or bios change
     const tick = () => {
-      const s = hintNow.current;
+      const s = hintNow.current();
       const c = hintClock.current;
       const calm = (settle, idle) => hintCalm({ now: Date.now(), lastKeyAt: c.lastKeyAt, openedAt: c.openedAt, busy: s.busy, settle, idle });
       if (!calm(HINT_ONBOARD_SETTLE_MS)) return; // the shortest wait; each hint's own is checked once it's picked

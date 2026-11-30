@@ -54,7 +54,8 @@ describe('script lines that appear together are measured together', () => {
   });
   it('script lines queue on mount; the editor flushes the queue before the caret is placed', () => {
     const at = read('src/components/AutoTextarea.jsx');
-    assert.match(at, /if \(snapToLines\) \{[\s\S]*?if \(!queued\.current\) \{\s*queued\.current = true;\s*queueFirstMeasure\(el\);\s*\} else if \(!measureTextarea\(el, true\)\) \{/);
+    assert.match(at, /if \(snapToLines\) \{[\s\S]*?if \(!queued\.current\) \{\s*queued\.current = true;\s*queueFirstMeasure\(el\);[\s\S]*?\} else \{[\s\S]*?if \(!measureTextarea\(el, true\)\) el\.dataset\.stale = '1';\s*\}/);
+    assert.match(at, /value\.length === last\.current\.length \+ 1/, 'one typed character into a line that still fits is the only change measured later');
     assert.ok(editor.indexOf('flushFirstMeasures();') < editor.indexOf('// Apply a caret request after the DOM reflects the latest block structure.'));
   });
   it('other text boxes (Story Bible, Characters, Scene Board) measure exactly as before', () => {
