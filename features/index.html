@@ -2,6 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- Google Ads measurement for the website pages only (site-tags.js); the editor never loads it. -->
+    <script src="/site-tags.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DraftLine — Explore Features — Screenwriting Tools</title>
     <meta name="description" content="Everything in DraftLine, the free, open-source screenwriting app for desktop and phone: Hollywood pagination, Final Draft and Fountain files, a phone writing view, Scene Board, Format Doctor, Story Bible, breakdowns, a stripboard shooting schedule, a budget and reports. Works offline, no account." />
@@ -57,6 +59,7 @@
       @font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/inter-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
       @font-face { font-family: 'Courier Prime'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/courier-prime-400.woff2') format('woff2'); }
       @font-face { font-family: 'Courier Prime'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/courier-prime-700.woff2') format('woff2'); }
+      .cookie-settings { background: none; border: 0; padding: 0; font: inherit; color: var(--muted); text-decoration: underline; cursor: pointer; }
     </style>
     <style>
       :root {
@@ -317,8 +320,8 @@
         <p>No account, no subscription, and DraftLine never uploads your scripts. The one thing that can leave your
           computer is a Table Read line spoken by an online voice, and only after you agree: the browser sends that text
           to the voice provider to speak it. The website counts visits with
-          Cloudflare Web Analytics (no cookies) and uses Google Tag Manager to measure ads; visitors in the EU, the UK and
-          Switzerland are asked first. Your writing is never part of either.</p>
+          Cloudflare Web Analytics (no cookies), and these website pages use Google Tag Manager to measure ads (never the
+          editor); visitors in the EU, the UK and Switzerland are asked first. Your writing is never part of either.</p>
       </section>
     </main>
     <footer class="wrap">
@@ -327,20 +330,9 @@
         <a href="https://github.com/nanashi86/DraftLine">GitHub</a>. The in-app User Guide (⋮ → User Guide) covers
         every tool in detail. Choosing between screenwriting apps? See <a href="/compare/">how DraftLine compares</a>.
         What’s DraftLine’s story? See <a href="/philosophy/">its philosophy</a>.</p>
+      <p class="cookie-line"><button type="button" class="cookie-settings" onclick="window.draftlineConsent &amp;&amp; window.draftlineConsent.open()">Cookie settings</button></p>
     </footer>
     <script>
-      // "Open DraftLine" carries the ad click's identifiers (gclid, utm_…) to the app, where Google Tag
-      // Manager reads them, and marks the visit with from=features so a conversion can count it.
-      (function () {
-        try {
-          var here = new URLSearchParams(window.location.search);
-          document.querySelectorAll('a[data-open-app]').forEach(function (a) {
-            var to = new URL(a.getAttribute('href'), window.location.href);
-            here.forEach(function (v, k) { if (/^(gclid|gbraid|wbraid|utm_[a-z]+)$/.test(k)) to.searchParams.set(k, v); });
-            a.href = to.pathname + to.search;
-          });
-        } catch (e) { /* old browser: the plain link still works */ }
-      })();
       (function () {
         try { if (localStorage.getItem('draftline_is_admin') === 'true') return; } catch (e) { /* no storage */ }
         var beacon = document.createElement('script');

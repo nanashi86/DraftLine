@@ -2,6 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- Google Ads measurement for the website pages only (site-tags.js); the editor never loads it. -->
+    <script src="/site-tags.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DraftLine — Welcome — Free Screenwriting Software</title>
     <meta name="description" content="Meet DraftLine: free, open-source screenwriting software with professional formatting, story planning tools and an uncluttered writing space. No account, works offline." />
@@ -60,6 +62,7 @@
       @font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/inter-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
       @font-face { font-family: 'Courier Prime'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/courier-prime-400.woff2') format('woff2'); }
       @font-face { font-family: 'Courier Prime'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/courier-prime-700.woff2') format('woff2'); }
+      .cookie-settings { background: none; border: 0; padding: 0; font: inherit; color: var(--muted); text-decoration: underline; cursor: pointer; }
     </style>
     <style>
       /* The same tokens, header and footer as features/, compare/ and philosophy/. */
@@ -241,20 +244,9 @@
       <p class="next"><a class="cta" data-open-app href="/?from=welcome">Open DraftLine</a></p>
       <p>DraftLine is free and open source under the MIT License. Source, issues and the full README are on
         <a href="https://github.com/nanashi86/DraftLine">GitHub</a>.</p>
+      <p class="cookie-line"><button type="button" class="cookie-settings" onclick="window.draftlineConsent &amp;&amp; window.draftlineConsent.open()">Cookie settings</button></p>
     </footer>
     <script>
-      // "Start Writing" / "Open DraftLine" carry the ad click's identifiers (gclid, utm_…) to the app, where
-      // Google Tag Manager reads them, and mark the visit with from=welcome.
-      (function () {
-        try {
-          var here = new URLSearchParams(window.location.search);
-          document.querySelectorAll('a[data-open-app]').forEach(function (a) {
-            var to = new URL(a.getAttribute('href'), window.location.href);
-            here.forEach(function (v, k) { if (/^(gclid|gbraid|wbraid|utm_[a-z]+)$/.test(k)) to.searchParams.set(k, v); });
-            a.href = to.pathname + to.search;
-          });
-        } catch (e) { /* old browser: the plain link still works */ }
-      })();
       (function () {
         try { if (localStorage.getItem('draftline_is_admin') === 'true') return; } catch (e) { /* no storage */ }
         var beacon = document.createElement('script');
