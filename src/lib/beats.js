@@ -275,6 +275,19 @@ export function columnForPage(page, mode, totalPages) {
   return i < 0 ? b.length : i;
 }
 
+/**
+ * Are the board's scene cards exactly where Auto-Distribute would put them (every linked card in the act its
+ * scene's first page falls in)? Then the pacing badges measure the page targets, not the writer's structure,
+ * and the board says so. False with no linked cards.
+ */
+export function placedByPageTargets(beats, scenes, mode, totalPages) {
+  const pageOf = new Map(scenes.map((s) => [s.id, s.page]));
+  const linked = (beats || []).filter((b) => b.sceneId && pageOf.has(b.sceneId));
+  if (!linked.length) return false;
+  const cols = structureFor(mode);
+  return linked.every((b) => cols[Math.min(cols.length - 1, columnForPage(pageOf.get(b.sceneId), mode, totalPages))].acts.includes(b.act));
+}
+
 /** Act 2 lane for a scene starting on `page`: 1 (2A) up to the midpoint page, else 2 (2B). */
 export function act2Lane(page, totalPages) {
   return page <= Math.max(1, Math.floor(Math.max(1, totalPages) * MIDPOINT)) ? 1 : 2;

@@ -1101,6 +1101,24 @@
 .export-toast ~ .milestone-toast { bottom: calc(var(--status-h) + 66px); }
 .export-toast.has-tip ~ .milestone-toast { bottom: calc(var(--status-h) + 132px); }
 
+/* "Skip to script": off screen until it has the keyboard focus (the first Tab on the page). */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--accent);
+  font: 600 13px/1.2 var(--ui-font);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; outline: 2px solid var(--accent); outline-offset: 2px; }
+@media print { .skip-link { display: none; } }
+
 /* ---------- Phones and touch screens (lib/mobile.js) ----------
    Each rule is scoped to a phone-width window or a touch screen with no hover (phones, tablets); a
    desktop with a mouse matches none of them, so its menus, bar and panels are exactly as above. */

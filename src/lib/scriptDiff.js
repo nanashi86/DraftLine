@@ -301,3 +301,35 @@ export function foldRows(rows, { context = 2, open = new Set() } = {}) {
   }
   return out;
 }
+
+/**
+ * Which scenes a comparison touched, for a one-line summary a production can act on: in script order,
+ * [{ number, heading, kind }] where kind is 'new' (its heading is only in the current draft), 'cut' (only
+ * in the snapshot; `number` is its old number) or 'changed'. Changes before the first heading are
+ * { number: 0, heading: '', kind: 'changed' }. `number` is the scene's number in the current draft.
+ */
+export function changedScenes(rows = []) {
+  const out = [];
+  let oldNum = 0;
+  let newNum = 0;
+  let cur = { number: 0, heading: '', kind: 'changed' };
+  let recorded = false;
+  for (const r of rows) {
+    const oScene = r.old?.type === 'scene';
+    const nScene = r.new?.type === 'scene';
+    if (oScene) oldNum += 1;
+    if (nScene) newNum += 1;
+    if (nScene || oScene) {
+      cur = nScene
+        ? { number: newNum, heading: r.new.text || '', kind: r.kind === 'add' || (oScene && r.old.id !== r.new.id) ? 'new' : 'changed' }
+        : { number: oldNum, heading: r.old.text || '', kind: 'cut' };
+      recorded = false;
+    }
+    const isChange = r.kind === 'add' || r.kind === 'del' || r.kind === 'change';
+    if (isChange && !recorded) {
+      out.push(cur);
+      recorded = true;
+    }
+  }
+  return out;
+}

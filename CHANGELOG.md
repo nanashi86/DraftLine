@@ -6,6 +6,16 @@ All notable changes to DraftLine are recorded here. The format follows [Keep a C
 
 ### Changed
 
+- **Undo and Redo on tablets and phones.** They're the first two items in **⋮** (dimmed when there's nothing to undo or
+  redo), and a phone's element row ends with them too. Desktops are unchanged: Ctrl+Z, Ctrl+Shift+Z and the status bar.
+- **Phone and keyboard polish.** Choosing a scene on a phone
+  closes the Scenes list. Menus and the Scenes list work with the arrow keys, Escape returns focus to the button that
+  opened a menu, focus comes back to where it was when a dialog closes, and a **Skip to script** link leads the
+  page. The offline pill and Settings say when your work was last saved on this device.
+- **Clearer notes where results could mislead.** The Scene Board says when acts were placed by page count (so pacing
+  badges measure the targets, not your structure). Compare lists the scenes that changed. A Scene Breakdown or
+  report export now says when breakdowns no longer in the script were left out.
+
 - **Automatic and safety snapshots without a Linked Folder.** Until now they needed a linked folder, which Safari,
   Firefox and phones can't have, so most writers never got them (and the User Guide's promise of a snapshot before
   Replace All wasn't kept in App Storage). Now, in App Storage too, DraftLine takes an automatic snapshot every 15

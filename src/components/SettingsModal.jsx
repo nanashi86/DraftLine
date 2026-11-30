@@ -80,6 +80,12 @@ export default function SettingsModal({ settings, onChange, canvas, onCanvas, st
         {storage && (
           <section className="st-section st-storage">
             <StorageDestination sync={storage.sync} onChoose={storage.onChoose} onLink={storage.onLink} onDisconnect={storage.onDisconnect} onAllow={storage.onAllow} />
+            {storage.savedAt && (
+              <p className="st-note st-saved" role="status">
+                Last saved {new Date(storage.savedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} on this device.
+                {storage.online === false && ' You’re offline: DraftLine keeps saving here as you write.'}
+              </p>
+            )}
           </section>
         )}
 

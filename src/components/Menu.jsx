@@ -1,15 +1,42 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { isShortcutHint } from '../lib/mobile.js';
 
 /**
  * Small dropdown menu: a button that opens a list of actions. `items` can be a function,
  * called each time the menu opens — for menus whose contents depend on the page right then.
+ * Keyboard, as a menu button should: Enter, Space or ↓ on the button opens it on the first item (↑ on
+ * the last); ↑ ↓ Home End move between items; Esc closes it and returns to the button.
  */
 export default function Menu({
   label, title, items, align = 'left', className = 'btn', caret = true, ariaLabel,
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
+  const btnRef = useRef(null);
+  const focusOnOpen = useRef(null); // 'first' | 'last' when opened from the keyboard
+
+  const menuItems = () => [...(rootRef.current?.querySelectorAll('.menu-pop [role="menuitem"]:not(:disabled)') || [])];
+  useLayoutEffect(() => {
+    if (!open || !focusOnOpen.current) return;
+    const list = menuItems();
+    (focusOnOpen.current === 'last' ? list[list.length - 1] : list[0])?.focus();
+    focusOnOpen.current = null;
+  }, [open]);
+  const onButtonKey = (e) => {
+    if (open || !['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
+    e.preventDefault();
+    focusOnOpen.current = e.key === 'ArrowUp' ? 'last' : 'first';
+    setOpen(true);
+  };
+  const onMenuKey = (e) => {
+    const list = menuItems();
+    const i = list.indexOf(document.activeElement);
+    const go = (k) => { e.preventDefault(); list[(k + list.length) % list.length]?.focus(); };
+    if (e.key === 'ArrowDown') go(i + 1);
+    else if (e.key === 'ArrowUp') go(i < 0 ? list.length - 1 : i - 1);
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(list.length - 1);
+  };
 
   useEffect(() => {
     if (!open) return undefined;
@@ -17,7 +44,10 @@ export default function Menu({
       if (!rootRef.current?.contains(e.target)) setOpen(false);
     };
     const onKey = (e) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key !== 'Escape') return;
+      const inside = rootRef.current?.contains(document.activeElement);
+      setOpen(false);
+      if (inside) btnRef.current?.focus(); // back to the button, not lost on the page
     };
     document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
@@ -30,8 +60,10 @@ export default function Menu({
   return (
     <div className="menu" ref={rootRef}>
       <button
+        ref={btnRef}
         className={`${className}${open ? ' is-on-subtle' : ''}`}
         onClick={() => setOpen((o) => !o)}
+        onKeyDown={onButtonKey}
         aria-haspopup="menu"
         aria-expanded={open}
         title={title}
@@ -41,7 +73,7 @@ export default function Menu({
         {caret && <span className="dropdown-caret" aria-hidden="true">▾</span>}
       </button>
       {open && (
-        <div className={`menu-pop menu-${align}`} role="menu">
+        <div className={`menu-pop menu-${align}`} role="menu" onKeyDown={onMenuKey}>
           {(typeof items === 'function' ? items() : items).map((it, i) => (it.divider ? (
             <div key={`d${i}`} className="menu-divider" role="separator" />
           ) : it.heading ? (

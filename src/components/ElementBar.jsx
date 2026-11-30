@@ -4,6 +4,8 @@ import { ELEMENT_BAR, elementBarTop, scrollToClear } from '../lib/mobile.js';
 import './ElementBar.css';
 
 const AIR = 8; // px kept between the line being written and the bar
+// Below this width the element names shorten (Char, Dial, Trans) so ↶ ↷ fit beside them.
+const NARROW = 430;
 
 /** The script line that has the cursor, if any. */
 function activeLine() {
@@ -18,10 +20,10 @@ function activeLine() {
  * the focus, so the keyboard stays up and the cursor stays put. It also keeps the line you're
  * writing (and its suggestion list) clear of the keyboard and the bar.
  */
-export default function ElementBar({ type, onPick }) {
+export default function ElementBar({ type, onPick, onUndo = null, onRedo = null, canUndo = false, canRedo = false }) {
   const ref = useRef(null);
   const [top, setTop] = useState(null);
-  const [narrow, setNarrow] = useState(() => (globalThis.innerWidth || 0) < 375);
+  const [narrow, setNarrow] = useState(() => (globalThis.innerWidth || 0) < NARROW);
 
   const place = useCallback(() => {
     const bar = ref.current;
@@ -31,7 +33,7 @@ export default function ElementBar({ type, onPick }) {
     const barH = bar.offsetHeight;
     const t = elementBarTop({ vv, innerHeight: globalThis.innerHeight, statusH, barH });
     setTop(t);
-    setNarrow(globalThis.innerWidth < 375);
+    setNarrow(globalThis.innerWidth < NARROW);
     // Room to scroll the last lines up past the keyboard and the bar (the layout viewport doesn't
     // shrink for an iPhone keyboard, so the script's own end padding isn't enough). Only while the
     // bar is up; the page itself — and its pagination — is untouched.
@@ -112,6 +114,16 @@ export default function ElementBar({ type, onPick }) {
           {narrow ? b.short : b.label}
         </button>
       ))}
+      {onUndo && (
+        <>
+          <span className="eb-sep" aria-hidden="true" />
+          {/* Undo and Redo: a phone keyboard has no Ctrl+Z. Same history as the desktop's ↶ ↷. */}
+          <button type="button" tabIndex={-1} className="eb-btn eb-hist" aria-label="Undo" title="Undo" disabled={!canUndo}
+            onPointerDown={keep} onMouseDown={keep} onClick={onUndo}>↶</button>
+          <button type="button" tabIndex={-1} className="eb-btn eb-hist" aria-label="Redo" title="Redo" disabled={!canRedo}
+            onPointerDown={keep} onMouseDown={keep} onClick={onRedo}>↷</button>
+        </>
+      )}
     </div>
   );
 }

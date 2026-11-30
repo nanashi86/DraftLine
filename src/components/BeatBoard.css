@@ -41,6 +41,7 @@
 .btn-outline { border-color: var(--line-soft); }
 
 /* ---- Columns ---- */
+.board-note { margin: -4px 0 10px; padding: 0 2px; font-size: 12px; color: var(--muted); }
 .board-cols {
   flex: 1;
   min-height: 0;

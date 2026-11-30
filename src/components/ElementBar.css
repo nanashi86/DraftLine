@@ -44,6 +44,15 @@
   border-radius: 1px;
   background: var(--accent);
 }
+.eb-sep { flex: none; width: 1px; margin: 9px 2px; background: var(--line-soft); }
+.eb-hist { flex: 0 0 38px; min-width: 38px; font-size: 18px; color: var(--text); }
+/* The narrowest phones (320–359 px): every button gives up a little so all eight still fit. */
+@media (max-width: 359px) {
+  .element-bar { gap: 0; padding: 0 2px; }
+  .eb-btn { min-width: 32px; padding: 0 1px; }
+  .eb-hist { flex-basis: 34px; min-width: 34px; }
+}
+.eb-hist:disabled { color: var(--muted); opacity: 0.45; }
 .eb-btn:active { color: var(--text); background: var(--chip); border-radius: 6px; }
 /* While the bar is up, the script can scroll its last lines clear of the keyboard and the bar. */
 .has-element-bar .scroller { padding-bottom: max(30vh, var(--eb-clear, 0px)); }

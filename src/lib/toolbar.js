@@ -22,7 +22,7 @@ export function isOnBar(el, bar) {
 export function moreMenuItems({
   bibleOnBar, charactersOnBar, onBible, onCharacters, onSnapshots, snapshotCount = 0, onNotes, noteCount = 0,
   onShortcuts, onAbout, onSettings, focusOnBar = true, onFocus, onGuide, onFormatDoctor, issueCount = 0, planTools = null, onReports = null, onRenumberCast = null, onTableRead = null, onCoWrite = null,
-  onFeedback = null, writeViews = null, scenesOnBar = true, onScenes = null, touch = false,
+  onFeedback = null, history = null, writeViews = null, scenesOnBar = true, onScenes = null, touch = false,
 }) {
   const panels = [
     !scenesOnBar && onScenes && { label: 'Scenes', hint: 'Alt+S', onSelect: onScenes },
@@ -36,6 +36,11 @@ export function moreMenuItems({
     planTools?.hasScenes && !planTools.foldOnBar && { label: planTools.foldLabel, onSelect: planTools.onFold },
   ].filter(Boolean);
   return [
+    ...(history ? [
+      { label: 'Undo', hint: 'Ctrl+Z', disabled: !history.canUndo, onSelect: history.undo },
+      { label: 'Redo', hint: 'Ctrl+Shift+Z', disabled: !history.canRedo, onSelect: history.redo },
+      { divider: true },
+    ] : []),
     ...(panels.length ? [...panels, { divider: true }] : []),
     { label: 'View Snapshots', hint: String(snapshotCount), onSelect: onSnapshots },
     { label: 'Margin Notes', hint: String(noteCount), onSelect: onNotes },

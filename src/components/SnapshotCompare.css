@@ -116,3 +116,7 @@
   .df-pair { grid-template-columns: minmax(0, 1fr) 14px minmax(0, 1fr); padding: 0 6px; }
 }
 .df-rows .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Which scenes the comparison touched: one quiet line under the counts (scriptDiff.js changedScenes). */
+.df-scenes { margin: 0; padding: 6px 18px 8px; font-size: 12.5px; color: var(--muted); border-bottom: 1px solid var(--line-soft); }
+.df-scenes-label { color: var(--text); font-weight: 600; }

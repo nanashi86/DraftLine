@@ -10,6 +10,9 @@ import './Navigator.css';
  * ACT 1 / ACT 2A… label between dashed rules above the first scene of each act. Labels only: the
  * scenes' order, numbers and pages are the script's own. While searching, a label shows above the
  * first match in its act, so no empty act is drawn.
+ *
+ * Keyboard: the list is one Tab stop (the current scene, else the first row); ↑ ↓ Home End move between rows,
+ * ↓ from the search box goes into the list, Enter jumps.
  */
 export default function Navigator({ open, scenes, acts = null, pageCount, currentSceneId, onJump, onClose, coverVisible, onShowCover }) {
   const [query, setQuery] = useState('');
@@ -19,6 +22,26 @@ export default function Navigator({ open, scenes, acts = null, pageCount, curren
     ? scenes.filter((s) => s.heading.toLowerCase().includes(q) || s.snippet.toLowerCase().includes(q))
     : scenes;
   const headers = useMemo(() => (acts ? actHeaders(acts, visible.map((s) => s.id)) : null), [acts, visible]);
+  const [rover, setRover] = useState(null); // the row that holds the list's one Tab stop, once the keyboard moved
+  const rowKeys = [...(!q ? ['cover'] : []), ...visible.map((s) => s.id)];
+  const tabKey = rowKeys.includes(rover) ? rover : rowKeys.includes(currentSceneId) ? currentSceneId : rowKeys[0];
+  const rows = () => [...(listRef.current?.querySelectorAll('.nav-item') || [])];
+  const moveTo = (e, k) => {
+    const list = rows();
+    if (!list.length) return;
+    e.preventDefault();
+    const el = list[Math.max(0, Math.min(list.length - 1, k))];
+    setRover(el.dataset.scene || 'cover');
+    el.focus();
+  };
+  const onListKey = (e) => {
+    const list = rows();
+    const i = list.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') moveTo(e, i + 1);
+    else if (e.key === 'ArrowUp') moveTo(e, i - 1);
+    else if (e.key === 'Home') moveTo(e, 0);
+    else if (e.key === 'End') moveTo(e, list.length - 1);
+  };
 
   // Keep the current scene in view as the writer moves through the script.
   useEffect(() => {
@@ -48,13 +71,19 @@ export default function Navigator({ open, scenes, acts = null, pageCount, curren
           placeholder="Find a scene…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key !== 'ArrowDown') return;
+            const list = rows();
+            const at = list.findIndex((el) => (el.dataset.scene || 'cover') === tabKey);
+            moveTo(e, Math.max(0, at));
+          }}
         />
       </div>
 
-      <ol className="nav-list" ref={listRef}>
+      <ol className="nav-list" ref={listRef} onKeyDown={onListKey}>
         {!q && (
           <li className="nav-cover-row">
-            <button className="nav-item nav-cover" onClick={onShowCover} title="Show the title page above Page 1">
+            <button className="nav-item nav-cover" onClick={onShowCover} title="Show the title page above Page 1" tabIndex={tabKey === 'cover' ? 0 : -1}>
               <span className="nav-num">0</span>
               <span className="nav-body">
                 <span className="nav-heading">Title Page</span>
@@ -72,6 +101,7 @@ export default function Navigator({ open, scenes, acts = null, pageCount, curren
           <li>
             <button
               data-scene={s.id}
+              tabIndex={tabKey === s.id ? 0 : -1}
               className={`nav-item${s.id === currentSceneId ? ' is-current' : ''}`}
               onClick={() => onJump(s.id)}
             >

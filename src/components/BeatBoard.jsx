@@ -7,7 +7,7 @@ import ValueShiftModal from './ValueShiftModal.jsx';
 import { ArrowDown, ArrowUp, Film, Zap } from 'lucide-react';
 import { scanValueShifts } from '../lib/valueShiftScanner.js';
 import {
-  TAGS, VALUE_SHIFTS, actPacing, beatTags, beatsWithTag, byAct, cardTitleParts, joinCardTitle, formatPageTargets, formatPercentTargets, moveBeat, newBeat, populateByPages, populateByRanges, setValueShift, structureFor, tagAccent, toggleTag, valueShiftInfo,
+  TAGS, VALUE_SHIFTS, actPacing, beatTags, beatsWithTag, byAct, cardTitleParts, joinCardTitle, formatPageTargets, formatPercentTargets, moveBeat, placedByPageTargets, newBeat, populateByPages, populateByRanges, setValueShift, structureFor, tagAccent, toggleTag, valueShiftInfo,
 } from '../lib/beats.js';
 import './BeatBoard.css';
 
@@ -321,6 +321,9 @@ export default function BeatBoard({
 
   // Pacing badges: pages and share of the script per column, from the scene cards in it.
   const pacing = useMemo(() => actPacing(beats, scenes, actMode), [beats, scenes, actMode]);
+  // Acts placed by page count (Auto-Distribute) always land on their targets: say so, quietly, until the writer
+  // sets their own act breaks.
+  const byTargets = useMemo(() => pacing.length > 0 && placedByPageTargets(beats, scenes, actMode, pageCount), [pacing, beats, scenes, actMode, pageCount]);
 
   // Act targets come from the script's real length: 25 / 50 / 25 % (3 acts) or 25 % each (4 acts).
   const targets = formatPageTargets(actMode, pageCount);
@@ -496,6 +499,12 @@ export default function BeatBoard({
         </div>
       </header>
 
+      {byTargets && (
+        <p className="board-note">
+          Acts placed by page count, so pacing matches the targets. Set your real act breaks with Import Scenes → Manually
+          Assign to check your structure.
+        </p>
+      )}
       <div className="board-cols" style={{ '--cols': structure.length }}>
         {structure.map((colDef, ci) => {
           const pace = pacing[ci];

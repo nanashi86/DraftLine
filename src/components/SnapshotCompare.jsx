@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { foldRows } from '../lib/scriptDiff.js';
+import { changedScenes, foldRows } from '../lib/scriptDiff.js';
 import { diffScriptsAsync } from '../lib/scriptDiffAsync.js';
 import { CompareRows } from './CompareRows.js';
 import { Dialog } from './Snapshots.jsx';
@@ -42,6 +42,7 @@ export default function SnapshotCompare({ revision, current, onClose }) {
   const rows = useMemo(() => (result ? foldRows(result.rows, { open }) : []), [result, open]);
   const pick = (m) => { setMode(m); saveMode(m); };
   const s = result?.stats;
+  const touched = useMemo(() => (result ? changedScenes(result.rows) : []), [result]);
   const identical = s && !s.added && !s.deleted && !s.changed;
 
   return (
@@ -74,6 +75,17 @@ export default function SnapshotCompare({ revision, current, onClose }) {
           )}
         </div>
       </div>
+      {touched.length > 0 && (
+        <p className="df-scenes">
+          <span className="df-scenes-label">Scenes with changes:</span>{' '}
+          {touched.map((t, i) => (
+            <span key={`${t.kind}${t.number}${i}`} title={t.heading || 'Before the first scene'}>
+              {i > 0 && ', '}
+              {t.number ? (t.kind === 'cut' ? `cut (was ${t.number})` : `${t.number}${t.kind === 'new' ? ' (new)' : ''}`) : 'opening'}
+            </span>
+          ))}
+        </p>
+      )}
       <div className="df-scroll" aria-busy={!result && !error}>
         {result && (
           <CompareRows

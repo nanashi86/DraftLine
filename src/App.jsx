@@ -435,6 +435,7 @@ function Workspace({ boot }) {
   // Phones and touch screens (lib/mobile.js). A phone-width window offers Page · Board (no Split); a
   // touch screen leaves out keyboard-shortcut hints. A desktop with a mouse matches neither.
   const phoneWidth = useMediaQuery(PHONE_QUERY);
+  const tabletWidth = useMediaQuery('(max-width: 1199.98px)');
   const touchUi = useMediaQuery(TOUCH_QUERY);
   const writeViewList = useMemo(() => writeViewsFor(VIEWS, phoneWidth), [phoneWidth]);
   // The phone writing view (Editor `reflow`): on a phone-width touch screen the script is drawn to the
@@ -956,6 +957,18 @@ function Workspace({ boot }) {
 
   // Status bar: App Storage Only · Click to resume folder sync · Linked Folder Synced (lib/folderSync.js storageStatus).
   const saveStatus = storageStatus({ saveOk: saved.ok, dirty, sync });
+  // Offline changes nothing about saving (every save is on this device); the pill's tooltip and Settings say so.
+  const [online, setOnline] = useState(() => globalThis.navigator?.onLine !== false);
+  useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => {
+      window.removeEventListener('online', on);
+      window.removeEventListener('offline', off);
+    };
+  }, []);
   // Open Settings on its storage block; 'folder' goes straight to the Linked Folder card.
   const openStorage = (target = 'storage') => setSettingsAt(target);
   const onSaveStatusClick = () => {
@@ -1007,6 +1020,8 @@ function Workspace({ boot }) {
   }, []);
   const storageControls = {
     sync,
+    savedAt: saved.ok ? saved.at : null,
+    online,
     onChoose: async (dest) => {
       const ok = await folderSync.setDestination(dest);
       if (dest === 'browser') notify('Saving to this browser only · the folder keeps its files');
@@ -2715,11 +2730,17 @@ function Workspace({ boot }) {
     setCharacterTab('dialogue');
     requestAnimationFrame(() => requestAnimationFrame(() => selectCharacter(name)));
   };
+  // A breakdown whose scene heading left the script is kept in Plan (Breakdowns → Unattached), not exported: the
+  // export's confirmation says so, so nothing goes missing without a word. The file itself stays clean data.
+  const detachedNote = () => (unattached.length
+    ? ` · ${unattached.length === 1 ? '1 breakdown isn’t' : `${unattached.length} breakdowns aren’t`} in the script any more, so ${unattached.length === 1 ? 'it isn’t' : 'they aren’t'} included (kept in Plan)`
+    : '');
   const exportReport = async (kind, reports) => {
     const { reportCsv } = await import('./lib/reports.js');
     const name = `${base}-${kind}-report.csv`;
     download(name, reportCsv(kind, reports), 'text/csv;charset=utf-8');
-    notify(`Exported ${name}`);
+    const note = detachedNote();
+    notify(`Exported ${name}${note}`, note ? 6000 : 2400);
   };
   const openReports = () => {
     setWorkspace('plan');
@@ -2731,7 +2752,8 @@ function Workspace({ boot }) {
     const rows = buildBreakdown({ blocks, analysis, scenes, production });
     const name = `${(meta.title.trim() || 'Untitled').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, '_')}_Breakdown.csv`;
     download(name, breakdownCsv(rows), 'text/csv;charset=utf-8');
-    notify(`Exported ${name}`);
+    const note = detachedNote();
+    notify(`Exported ${name}${note}`, note ? 6000 : 2400);
   };
 
   // File ▾ → Export Planning & Production → Budget (.pdf / .csv) (lib/budgetExport.js). The same model as
@@ -3198,6 +3220,21 @@ function Workspace({ boot }) {
   const hintAction = activeHint === 'dialogue' && analysis.characterList[0] ? `Spotlight ${analysis.characterList[0].name}` : null;
   return (
     <>
+      {/* The first Tab stop, shown only when focused: straight to the script (the line you were on), past the
+          toolbar's 60-odd stops. Esc in the script still leaves it, as always. */}
+      {showEditor && (
+        <a
+          className="skip-link"
+          href="#script"
+          onClick={(e) => {
+            e.preventDefault();
+            const line = document.querySelector('.sheet .el.is-active textarea.el-input') || document.querySelector('.sheet textarea.el-input');
+            line?.focus();
+          }}
+        >
+          Skip to script
+        </a>
+      )}
       <div
         className={[
           'app',
@@ -3456,6 +3493,8 @@ function Workspace({ boot }) {
               items={() => moreMenuItems({
                 // Checked as the menu opens: what the toolbar is showing isn't repeated here. In Plan
                 // the Write panels don't apply, so they never show; Plan's own tools do when tucked away.
+                // Tablets and phones (no status bar history, often no keyboard): first in ⋮. Desktops keep Ctrl+Z and the status bar.
+                history: touchUi || tabletWidth ? { undo, redo, canUndo: canUndo && !isLocked, canRedo: canRedo && !isLocked } : null,
                 bibleOnBar: inPlan || isOnBar(bibleBtnRef.current, barRef.current),
                 charactersOnBar: inPlan || isOnBar(charactersBtnRef.current, barRef.current),
                 onBible: () => setDock((d) => openDock(d, 'bible')),
@@ -3515,7 +3554,8 @@ function Workspace({ boot }) {
           acts={acts}
           pageCount={layout.pageCount}
           currentSceneId={currentSceneId}
-          onJump={jumpTo}
+          // On a phone the list covers the page: after a jump it closes, so the scene you picked is in view.
+          onJump={phoneWidth ? (...args) => { setNavOpen(false); jumpTo(...args); } : jumpTo}
           onClose={() => setNavOpen(false)}
           coverVisible={coverVisible}
           onShowCover={showCover}
@@ -3724,7 +3764,7 @@ function Workspace({ boot }) {
               className={`status-save is-${saveStatus.tone}${saveStatus.busy ? ' is-busy' : ''}`}
               onClick={onSaveStatusClick}
               aria-label={saveStatus.label}
-              title={[saveStatus.title, saveStatus.busy ? 'Saving…' : saved.at ? `Last saved ${timeLabel(saved.at)}` : ''].filter(Boolean).join(' · ')}
+              title={[saveStatus.title, saveStatus.busy ? 'Saving…' : saved.at ? `Last saved ${timeLabel(saved.at)}` : '', !online && saved.ok ? 'Offline: everything still saves on this device' : ''].filter(Boolean).join(' · ')}
             >
               <span className="save-dot" aria-hidden="true" />
               <span className="status-save-label">{saveStatus.label}</span>
@@ -3930,7 +3970,8 @@ function Workspace({ boot }) {
           phone: phoneWidth, touch: touchUi, writing: writingOnPhone, editor: showEditor && !!activeBlock, locked: isLocked,
         }) && (
           // Phones: Scene · Action · Character · Dialogue · ( ) · Transition on top of the keyboard.
-          <ElementBar type={activeBlock.type} onPick={(t) => editorRef.current?.setType(activeId, t, { keepCaret: true })} />
+          <ElementBar type={activeBlock.type} onPick={(t) => editorRef.current?.setType(activeId, t, { keepCaret: true })}
+            onUndo={undo} onRedo={redo} canUndo={canUndo} canRedo={canRedo} />
         )}
         {backupTipShown && (
           <BackupToast
