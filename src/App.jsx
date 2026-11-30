@@ -3519,9 +3519,11 @@ function Workspace({ boot }) {
               items={() => moreMenuItems({
                 // Checked as the menu opens: what the toolbar is showing isn't repeated here. In Plan
                 // the Write panels don't apply, so they never show; Plan's own tools do when tucked away.
-                // Undo / Redo are always on screen somewhere: the status bar's (until it runs out of room, lib/statusFit.js)
-                // or a phone's element row. Where neither is showing, they're the first two items here.
-                history: onScreen(statusRef.current?.querySelector('.status-history')) || onScreen(document.querySelector('.element-bar .eb-hist'))
+                // Undo / Redo are always reachable: the status bar's (until it runs out of room, lib/statusFit.js),
+                // and, on a touch phone, always here too, whether or not the element row is up (it comes and goes
+                // with the keyboard and the cursor, and a menu that changed with it would be unpredictable).
+                // A narrow tablet, or any width where the status bar's are tucked away, lists them here as well.
+                history: !phoneView && onScreen(statusRef.current?.querySelector('.status-history'))
                   ? null
                   : { undo, redo, canUndo: canUndo && !isLocked, canRedo: canRedo && !isLocked },
                 bibleOnBar: inPlan || isOnBar(bibleBtnRef.current, barRef.current),

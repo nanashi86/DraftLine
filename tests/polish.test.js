@@ -92,7 +92,8 @@ describe('Undo and Redo: always on screen somewhere, never needlessly twice', ()
     assert.equal(off[0].disabled, false);
     assert.equal(off[1].disabled, true, 'nothing to redo: dimmed');
     const app = read('App.jsx');
-    assert.match(app, /history: onScreen\(statusRef\.current\?\.querySelector\('\.status-history'\)\) \|\| onScreen\(document\.querySelector\('\.element-bar \.eb-hist'\)\)\n\s+\? null/, 'asked of what is really showing, not of a width');
+    assert.match(app, /history: !phoneView && onScreen\(statusRef\.current\?\.querySelector\('\.status-history'\)\)\n\s+\? null/, 'a touch phone always lists them; elsewhere only when the status bar’s are tucked away');
+    assert.doesNotMatch(app, /history: [^\n]*eb-hist/, 'not decided by whether the element row happens to be up');
     assert.doesNotMatch(app, /bar-history|undoBarRef|tabletWidth/, 'the top bar is as it was');
     assert.doesNotMatch(read('App.css'), /bar-history/);
   });

@@ -20,7 +20,8 @@ All notable changes to DraftLine are recorded here. The format follows [Keep a C
   9% less time (median) than before; short scripts are unchanged. Pagination, formatting, undo and autosave are as before.
 - **Undo and Redo are always on screen.** The status bar's arrows (now named for screen readers, with a bigger tap area on
   touch screens and no taller bar) are where they were; a phone's element row above the keyboard ends with them too; and
-  where neither shows (a narrow tablet, or a phone outside the script) they're the first two items in **⋮**.
+  **⋮** lists them first on every phone (whether or not the element row is up, so the menu doesn't change with the keyboard)
+  and wherever the status bar has no room for them, such as a narrow tablet.
 - **Phone and keyboard polish.** Choosing a scene on a phone
   closes the Scenes list. Menus and the Scenes list work with the arrow keys, Escape returns focus to the button that
   opened a menu, focus comes back to where it was when a dialog closes, and a **Skip to script** link leads the

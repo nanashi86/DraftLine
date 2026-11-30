@@ -204,7 +204,7 @@ describe('Undo and Redo: always on screen somewhere, never needlessly twice', ()
     await ctx.close();
   });
 
-  it('a phone writing: the element row has them and keeps the caret; ⋮ doesn’t list them while that row shows', async (t) => {
+  it('a phone writing: the element row has them and keeps the caret; ⋮ lists them too', async (t) => {
     if (skip) return t.skip(skip);
     const { ctx, page } = await open(320, 640);
     const ta = page.locator(LINE, { hasText: 'Mist over the water' }).first();
@@ -217,6 +217,43 @@ describe('Undo and Redo: always on screen somewhere, never needlessly twice', ()
     assert.doesNotMatch(await ta.inputValue(), /ZZTOP/);
     await ctx.close();
   });
+
+  for (const width of [320, 375, 412]) {
+    it(`${width}px phone: ⋮ lists Undo and Redo first in every state, with live enabled states`, async (t) => {
+      if (skip) return t.skip(skip);
+      const { ctx, page } = await open(width, 800);
+      const menu = async () => {
+        await page.getByRole('button', { name: 'More' }).click();
+        const items = await page.locator('.menu-pop [role=menuitem]').allTextContents();
+        const undoOff = await page.getByRole('menuitem', { name: /^Undo/ }).isDisabled();
+        const redoOff = await page.getByRole('menuitem', { name: /^Redo/ }).isDisabled();
+        await page.keyboard.press('Escape');
+        return { first: items.slice(0, 2).map((x) => x.replace(/Ctrl.*$/, '')), undoOff, redoOff };
+      };
+      const first = ['Undo', 'Redo'];
+      assert.deepEqual((await menu()).first, first, 'nothing focused yet');
+      const ta = page.locator(LINE, { hasText: 'Mist over the water' }).first();
+      await ta.click();
+      await page.keyboard.press('Control+End');
+      assert.equal(await shown(page, '.element-bar .eb-hist'), true, 'the element row is up');
+      assert.deepEqual((await menu()).first, first, 'a line focused, element row up');
+      await ta.click(); // closing the menu returned the focus to ⋮
+      await page.keyboard.press('Control+End');
+      await page.keyboard.type(' ZZTOP');
+      const typed = await menu();
+      assert.deepEqual([typed.first, typed.undoOff, typed.redoOff], [first, false, true], 'after typing: Undo ready, nothing to redo');
+      await page.evaluate(() => document.activeElement?.blur());
+      await page.waitForTimeout(300);
+      assert.deepEqual((await menu()).first, first, 'after the line loses focus (keyboard down)');
+      await page.getByRole('button', { name: 'More' }).click();
+      await page.getByRole('menuitem', { name: /^Undo/ }).click();
+      await page.waitForTimeout(150);
+      assert.doesNotMatch(await ta.inputValue(), /ZZTOP/, '⋮ → Undo');
+      const after = await menu();
+      assert.deepEqual([after.undoOff, after.redoOff], [true, false], 'Undo spent, Redo ready');
+      await ctx.close();
+    });
+  }
 
   it('at every width, from 320 to 1700, Undo and Redo are on screen somewhere (⋮ when nothing else shows them)', async (t) => {
     if (skip) return t.skip(skip);
