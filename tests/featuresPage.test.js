@@ -42,10 +42,10 @@ describe('service worker: only the app page refreshes the offline shell', () => 
 });
 
 describe('features page → app, and About → features page', () => {
-  it('Open DraftLine buttons go to the app with from=features and pass the ad click identifiers along', () => {
+  it('Open DraftLine buttons go to the app with from=features, and no ad click identifiers follow into the editor', () => {
     const html = read('public/features/index.html');
     assert.equal((html.match(/<a class="cta" data-open-app href="\/\?from=features">Open DraftLine<\/a>/g) || []).length, 2);
-    assert.match(html, /\/\^\(gclid\|gbraid\|wbraid\|utm_\[a-z\]\+\)\$\//);
+    assert.doesNotMatch(html, /gclid/);
   });
   it('About links to the Philosophy page first ("Core Philosophy"), in a new tab, with the external-link icon', () => {
     const about = readFileSync(new URL('../src/components/HelpModal.jsx', import.meta.url), 'utf8');

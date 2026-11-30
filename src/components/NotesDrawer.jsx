@@ -9,7 +9,8 @@ const stamp = (ms) => (ms ? new Date(ms).toLocaleString(undefined, {
 /**
  * Margin Notes: the right-dock drawer for private editorial notes. With a note open it shows the
  * line it belongs to, the note editor, and the note's earlier versions; below, every note in the
- * script. Notes never print and are never exported.
+ * script. Notes never print and aren't in PDF or Fountain; Final Draft export includes them only when
+ * asked, and Backup Project (the whole project) keeps them.
  */
 export default function NotesDrawer({
   open, blocks, noteId, pageOf, projectTitle, onSelect, onChange, onDelete, onRestoreVersion, onJump, onClose,
@@ -70,7 +71,7 @@ export default function NotesDrawer({
         <div>
           <h2>Margin Notes</h2>
           <div className="pb-sub">
-            {projectTitle?.trim() || 'Untitled'} · {lines.length} {lines.length === 1 ? 'note' : 'notes'} · private — never printed or exported
+            {projectTitle?.trim() || 'Untitled'} · {lines.length} {lines.length === 1 ? 'note' : 'notes'} · private: not in PDF or Fountain, kept in backups
           </div>
         </div>
         <button type="button" className="btn btn-icon pb-close" onClick={() => onClose(false)} aria-label="Close Margin Notes" title="Close (Esc)">×</button>

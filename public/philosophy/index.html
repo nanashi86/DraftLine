@@ -202,18 +202,6 @@
         <a href="/compare/">how DraftLine compares</a>.</p>
     </footer>
     <script>
-      // "Open DraftLine" carries the ad click's identifiers (gclid, utm_…) to the app, where Google Tag
-      // Manager reads them, and marks the visit with from=philosophy.
-      (function () {
-        try {
-          var here = new URLSearchParams(window.location.search);
-          document.querySelectorAll('a[data-open-app]').forEach(function (a) {
-            var to = new URL(a.getAttribute('href'), window.location.href);
-            here.forEach(function (v, k) { if (/^(gclid|gbraid|wbraid|utm_[a-z]+)$/.test(k)) to.searchParams.set(k, v); });
-            a.href = to.pathname + to.search;
-          });
-        } catch (e) { /* old browser: the plain link still works */ }
-      })();
       (function () {
         try { if (localStorage.getItem('draftline_is_admin') === 'true') return; } catch (e) { /* no storage */ }
         var beacon = document.createElement('script');

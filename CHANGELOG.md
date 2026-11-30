@@ -6,6 +6,16 @@ All notable changes to DraftLine are recorded here. The format follows [Keep a C
 
 ### Changed
 
+- **No ad tag runs in the editor any more.** Google Ads measurement (Google Tag Manager, with its consent card) moved
+  from the editor to the website's Welcome, Features and Compare pages. The tag reads the page it runs on, including
+  the page title and, through its automatic data collection, email addresses and phone numbers it finds there, so in
+  the editor it could have seen a script's title or a title page's contact details. Now nothing about a script is
+  ever beside it. Cookie choices are changed with **Cookie settings** at the foot of those pages (⋮ → Cookie
+  Settings… is gone from the editor, which no longer sets ad cookies).
+- **Margin notes: what "private" means, said precisely.** The Notes drawer and the margin-note button said notes are
+  "never printed or exported". They're never printed and aren't in PDF or Fountain, but a Final Draft export can
+  include them when you tick the option, and Backup Project keeps them (it's the whole project). The wording now
+  says so.
 - **Paragraphs pasted into Action stay paragraphs.** Text with blank lines between paragraphs, pasted into an
   Action element, now becomes one Action element per paragraph (as if you'd pressed Enter between them), so each
   one edits, moves and paginates on its own instead of arriving as one long block. Line breaks inside a

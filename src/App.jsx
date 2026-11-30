@@ -3419,7 +3419,6 @@ function Workspace({ boot }) {
                 issueCount: issues.length,
                 onAbout: () => setHelpKind('about'),
                 onFeedback: () => setFeedbackOpen(true),
-                onCookies: window.draftlineConsent ? () => window.draftlineConsent.open() : null,
                 onSettings: () => setSettingsAt('top'),
                 onGuide: () => setGuideOpen(true),
                 focusOnBar: inPlan || focusShowing(),
@@ -3687,7 +3686,7 @@ function Workspace({ boot }) {
                     setDock((d) => openDock(d, 'notes'));
                   }
                 }}
-                title="Margin notes — private, never printed or exported"
+                title="Margin notes — private: not in PDF or Fountain, kept in Backup Project"
               >
                 {noteCount} {noteCount === 1 ? 'note' : 'notes'}
               </button>

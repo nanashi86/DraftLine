@@ -6,7 +6,7 @@
 //
 // A "session" is one stretch of editing a note in the Notes drawer. When it ends (another
 // note is opened, the drawer closes) and the text changed, the version you started from goes
-// into noteLog. Notes never print and are never exported (see notes.js); deleting a note
+// into noteLog. Notes never print and aren't in PDF or Fountain (Final Draft only when asked; see notes.js); deleting a note
 // deletes its history with it.
 
 import { ELEMENT_META } from './screenplay.js';

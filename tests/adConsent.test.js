@@ -1,5 +1,5 @@
-// Google Tag Manager + Consent Mode v2 + the cookie banner in index.html. The inline loader runs here against a
-// small fake window and document (node:vm), one visit per test.
+// Google Tag Manager + Consent Mode v2 + the cookie banner in public/site-tags.js (the website pages only, never the
+// editor). The loader runs here against a small fake window and document (node:vm), one visit per test.
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +7,9 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const loader = html.match(/<script>\s*(\(function \(w, d, id\) \{\s*var CHOICE_KEY = 'draftline_ad_consent';[\s\S]*?\}\)\(window, document, 'GTM-5M3FDPRW'\);)\s*<\/script>/)?.[1];
+const tags = readFileSync(new URL('../public/site-tags.js', import.meta.url), 'utf8');
+const page = (p) => readFileSync(new URL(`../public/${p}/index.html`, import.meta.url), 'utf8');
+const loader = tags.match(/(\(function \(w, d, id\) \{\s*var CHOICE_KEY = 'draftline_ad_consent';[\s\S]*?\}\)\(window, document, 'GTM-5M3FDPRW'\);)/)?.[1];
 
 function visit(href, { tz = 'America/New_York', stored = {}, storageThrows = false, cookies = [], loading = true } = {}) {
   const store = { ...stored };
@@ -50,10 +52,16 @@ const GRANTED = { ad_storage: 'granted', ad_user_data: 'granted', ad_personaliza
 const DENIED = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' };
 
 describe('Google Tag Manager with consent', () => {
-  it('index.html has the loader, ahead of everything but the charset', () => {
-    assert.ok(loader, 'the inline loader is in index.html');
-    assert.ok(html.indexOf('GTM-5M3FDPRW') < html.indexOf('rel="icon"'));
-    assert.doesNotMatch(html, /<script[^>]*src="https:\/\/www\.googletagmanager\.com/, 'no static tag that would skip the consent defaults');
+  it('the website pages load it first, with a Cookie settings link; the editor never loads it', () => {
+    assert.ok(loader, 'the loader is in site-tags.js');
+    for (const p of ['welcome', 'features', 'compare']) {
+      const h = page(p);
+      assert.ok(h.indexOf('<script src="/site-tags.js"></script>') > -1 && h.indexOf('/site-tags.js') < h.indexOf('<title>'), p);
+      assert.match(h, /<button type="button" class="cookie-settings" onclick="window\.draftlineConsent &amp;&amp; window\.draftlineConsent\.open\(\)">Cookie settings<\/button>/, p);
+      assert.doesNotMatch(h, /<script[^>]*src="https:\/\/www\.googletagmanager\.com/, `${p}: no static tag that would skip the consent defaults`);
+    }
+    assert.doesNotMatch(html, /site-tags|GTM-|googletagmanager|gtag|dataLayer/, 'the editor: no ad tag beside a script');
+    assert.doesNotMatch(page('philosophy'), /site-tags/);
   });
 
   it('outside Europe: EEA/UK/CH denied by region, granted elsewhere, Tag Manager loads, no banner', () => {
@@ -116,7 +124,7 @@ describe('Google Tag Manager with consent', () => {
     assert.equal(v.body.length, 0);
   });
 
-  it('⋮ → Cookie Settings… reopens the card anywhere, focused, showing the current choice', () => {
+  it('Cookie settings reopens the card anywhere, focused, showing the current choice', () => {
     const v = visit('https://x.test/', { stored: { draftline_ad_consent: 'denied' }, loading: false });
     v.window.draftlineConsent.open();
     assert.equal(v.body.length, 1);

@@ -31,8 +31,9 @@ production budgeting, all worked out from the script.
   in your browser's own database, or in a folder you link (Google Drive, Dropbox, OneDrive or a local disk). The editor
   sends nothing about you or your writing anywhere (the one exception: Table Read with an online voice, and only after
   you agree to it). The website counts page views with Cloudflare Web Analytics (no
-  cookies) and uses Google Tag Manager to measure our ad campaigns, which sets Google advertising cookies. Visitors in
-  the EU, the UK and Switzerland are asked first, and anyone can change their choice under ⋮ → Cookie Settings… at any time.
+  cookies), and its Welcome, Features and Compare pages use Google Tag Manager to measure our ad campaigns, which sets
+  Google advertising cookies; no ad tag runs in the editor. Visitors in the EU, the UK and Switzerland are asked first,
+  and anyone can change their choice with Cookie settings at the foot of those pages.
   Send Feedback sends only what you type, when you choose to.
 - **FDX and Fountain import and export.** Bring your scripts and take them anywhere: open and save
   Final Draft (.fdx) and Fountain files, plus PDF, Word and Google Docs import. Fountain is plain text, so an exported
@@ -153,8 +154,8 @@ Title page fields accept the same Markdown emphasis on the cover, in print and i
 - Annotated lines get a small yellow marker in the left margin; click it to open the **Margin Notes** drawer: the line
   it belongs to, the note editor, its **History** (earlier versions, each restorable), and every note in the script
   (‹ › step between them). The status bar's "N notes" and ⋮ → Margin Notes open it too; **Esc** returns to the script.
-- Notes never count as lines, never change page breaks, and **never leave DraftLine**: not in print, PDFs, .fountain or
-  .fdx. They're kept in .draftline backups (the whole project). Fountain `[[notes]]` and Final Draft `<ScriptNote>`s
+- Notes never count as lines, never change page breaks, and **stay out of what you hand over**: not in print, PDFs or
+  .fountain, and in .fdx only if you tick **Include margin notes**. They're kept in .draftline backups (the whole project). Fountain `[[notes]]` and Final Draft `<ScriptNote>`s
   you import still arrive as margin notes.
 
 ### Autocomplete

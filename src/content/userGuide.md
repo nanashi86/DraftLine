@@ -42,7 +42,7 @@ These two are only for someone new to DraftLine: if you already had scripts here
 
 **Feedback.** Once you've written in DraftLine across three sessions (150 words or more in each; a session is one sitting, so a tab you leave open starts a new one after a 4-hour break, and a sitting where you write 1,000 words or more counts as two; if you were already writing in DraftLine before this was added, your next one counts as the third), a card under **⋮** asks, once, whether you have thoughts to share: a bug, an idea, or just what you think. It waits for a real pause (45 seconds without typing, or right after you close a panel or dialog, close Projects, or switch between Write and Plan) and never shows while another card is up. **Share feedback** opens the same form as **⋮ → Send Feedback…**, which is anonymous unless you add your email: no cookies, accounts or IP addresses are collected. **Not now** and it won't ask again. It isn't counted among the tips, and Show tips again doesn't bring it back.
 
-**Cookies.** DraftLine's website uses Google advertising cookies to see which ads bring writers here; your writing is never part of it. In the EU, the UK and Switzerland they stay off unless you accept them on the small card at the bottom left. **⋮ → Cookie Settings…** changes your choice any time, and **Decline** also removes the ad cookies already set.
+**Cookies.** DraftLine's website pages (Welcome, Features, Compare) use Google advertising cookies to see which ads bring writers here. No ad tag runs in the editor, so your writing is never part of it. In the EU, the UK and Switzerland they stay off unless you accept them on the small card at the bottom left of those pages. **Cookie settings** at the foot of each page changes your choice any time, and **Decline** also removes the ad cookies already set.
 
 When the tool is inside a panel, a small dot appears first, on **Split** or **Characters** (or on the **Bios** or **Dialogue** tab if Characters is already open on the other one). Open it, and a short card beside the tool explains it, with the tool's own button and **Got it**. Tools that are always on screen (the Format stepper, Plan, File, Focus) get the card straight away. Nothing runs until you click, and the card never takes your cursor: after Import Scenes or Populate Bio runs, you're back where you were typing. The card also never sits on top of anything else: when you open a menu or dropdown over it, open a dialog, or a drawer covers its tool, it steps aside and comes back when there's room. Once you click its button, it gets out of the way of whatever the tool opens.
 
@@ -170,7 +170,7 @@ Select text and press {{key:Ctrl+B}} (bold), {{key:Ctrl+I}} (italic), {{key:Ctrl
 
 ### Margin notes
 
-{{key:Alt+N}} opens a private margin note for the current line. Selected words are quoted into the note. Notes open in the Notes drawer (**⋮ → Margin Notes**) and are never printed or exported.
+{{key:Alt+N}} opens a private margin note for the current line. Selected words are quoted into the note. Notes open in the Notes drawer (**⋮ → Margin Notes**). They're never printed and aren't in PDF or Fountain files; a Final Draft export includes them only if you tick **Include margin notes**. **Backup Project** keeps them, since it's the whole project.
 
 ### Table Read
 

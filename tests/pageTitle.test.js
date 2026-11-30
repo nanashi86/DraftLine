@@ -80,8 +80,9 @@ describe('page title: what the tab shows, and what search engines index', () => 
       'FDX and Fountain import and export',
     ]) assert.ok(readme.toLowerCase().includes(phrase.toLowerCase()), phrase);
     assert.match(readme, /The website counts page views with Cloudflare Web Analytics \(no\s+cookies\)/, 'zero telemetry is about the editor; the site’s page-view count is disclosed');
-    assert.match(readme, /uses Google Tag Manager to measure our ad campaigns, which sets Google advertising cookies/, '…and so are the ad cookies');
-    assert.match(read('index.html'), /GTM-5M3FDPRW/, 'the ad tag the README discloses is real');
+    assert.match(readme, /use Google Tag Manager to measure our ad campaigns, which sets\s+Google advertising cookies; no ad tag runs in the editor/, '…and so are the ad cookies, on the website pages only');
+    assert.match(read('public/site-tags.js'), /GTM-5M3FDPRW/, 'the ad tag the README discloses is real');
+    assert.doesNotMatch(read('index.html'), /GTM-|googletagmanager|gtag\(/, 'and the editor never loads it');
     assert.match(readme, /lists the few\s+Final Draft settings that don't carry over/, 'FDX import and export, with its known limits pointed to');
     assert.match(read('index.html'), /cloudflareinsights|beacon/, 'the page-view counter the README discloses is real');
   });
