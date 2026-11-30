@@ -30,3 +30,8 @@
 .xp-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 20px 18px; }
 .xp-foot .xp-download { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; background: var(--accent); color: var(--on-accent); }
 .xp-foot .xp-download:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, #fff); }
+
+/* Share a Copy: the intro lines up with the title and the cards, and the cards have a gap between them. */
+.sc-intro { margin: 0; padding: 0 20px 12px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.sc-options { display: grid; gap: 8px; }
+.sc-options .xp-option:has(input:disabled) { opacity: 0.6; cursor: default; }

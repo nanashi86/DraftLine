@@ -22,6 +22,8 @@ import {
 } from './lib/feedbackPrompt.js';
 import { takeFeedbackLink } from './lib/feedback.js';
 import ExportFdxModal from './components/ExportFdxModal.jsx';
+import ShareCopyModal from './components/ShareCopyModal.jsx';
+import { serializeSharedCopy, shareCounts } from './lib/shareCopy.js';
 import DeleteProjectModal from './components/DeleteProjectModal.jsx';
 import DialogueStepper from './components/DialogueStepper.jsx';
 import { CalendarPlus, Calculator, ChartColumn, Clapperboard, Columns2, FileCheck2, FileText, Flame, LayoutList, Moon, PenLine, Plus, Rows3, Scissors, SquareKanban } from 'lucide-react';
@@ -1716,6 +1718,25 @@ function Workspace({ boot }) {
     downloadBackup(rec);
   };
 
+  // ---- Share a Copy (File → Share a Copy…): an editable .draftline with only the parts ticked in the
+  // dialog (lib/shareCopy.js). It leaves Backup Project, its history and its reminder alone. ----
+  const [shareRec, setShareRec] = useState(null);
+  const openShare = async () => {
+    const s = latest.current;
+    const live = {
+      id: s.projectId, meta: s.meta, blocks: s.blocks, beats: s.beats, characters: s.characters,
+      storyNotes: s.storyNotes, storyDna: s.storyDna, production: s.production, revisions: s.revisions, pages: s.pages, scenes: s.scenes,
+    };
+    setShareRec((await saveNow().catch(() => null)) || toRecord(live));
+  };
+  const downloadShare = (parts) => {
+    const rec = shareRec;
+    setShareRec(null);
+    const name = backupFileName(`${rec.title || 'Untitled'} shared copy`);
+    download(name, serializeSharedCopy(rec, parts, { actMode, appVersion: pkg.version }), BACKUP_MIME);
+    showExportToast(name);
+  };
+
   // ---- Snapshots (Revisions): labelled checkpoints of the whole project, kept with it ----
   const takeSnapshot = useCallback((label) => {
     const s = latest.current;
@@ -2916,6 +2937,7 @@ function Workspace({ boot }) {
     onOutlineMd: () => exportOutline('md'),
     onOutlineFountain: () => exportOutline('fountain'),
     onBackup: backupProject,
+    onShare: openShare,
     onSnapshots: () => setDock((d) => openDock(d, 'snapshots')),
     snapshotCount: revisions.length,
   });
@@ -4214,6 +4236,9 @@ function Workspace({ boot }) {
               exportCompiledPdf({ showSceneNumbers: !!meta.showSceneNumbers });
             }}
           />
+        )}
+        {shareRec && (
+          <ShareCopyModal counts={shareCounts(shareRec)} onClose={() => setShareRec(null)} onDownload={downloadShare} />
         )}
         {fdxOpen && (
           <ExportFdxModal

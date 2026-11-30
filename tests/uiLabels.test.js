@@ -84,11 +84,11 @@ describe('toolbar: File ▾ holds Print; panels stay visible on laptops', () => 
       '# Export Script', 'PDF {.pdf}', 'Final Draft {.fdx}', 'Fountain {.fountain}', 'Print Script… [Ctrl+P]', '---',
       '# Export Planning & Production', 'Story Bible {.pdf}', 'Scene Breakdown {.csv}', 'Budget Report {.pdf}', 'Budget Spreadsheet {.csv}', 'Spreadsheet Outline {.csv}', 'Markdown Outline {.md}',
       'Fountain Outline {.fountain}', '---',
-      '# Backup', 'Backup Project {.draftline}', 'View Snapshots [2]',
+      '# Backup & Sharing', 'Backup Project {.draftline}', 'Share a Copy… {.draftline}', 'View Snapshots [2]',
     ]);
     items.filter((i) => i.onSelect).forEach((i) => i.onSelect());
     assert.deepEqual(calls, ['onProjects', 'onNew', 'onOpen', 'onImport', 'onSample', 'onTitlePage', 'onCompiledPdf', 'onFdx', 'onFountain', 'onPrint', 'onBible', 'onBreakdownCsv', 'onBudgetPdf', 'onBudgetCsv', 'onOutlineCsv', 'onOutlineMd',
-      'onOutlineFountain', 'onBackup', 'onSnapshots']);
+      'onOutlineFountain', 'onBackup', 'onShare', 'onSnapshots']);
     assert.match(app, /onPrint: printScript,/);
     assert.match(app, /onProjects: \(\) => setDrawerOpen\(true\),/, 'Projects… opens the same panel as the ▾');
     assert.equal(fileMenuItems({})[0].heading, 'Script', 'no Projects… without a handler');
@@ -103,7 +103,7 @@ describe('toolbar: File ▾ holds Print; panels stay visible on laptops', () => 
     assert.match(menu, /\{it\.ext && <span className="menu-hint menu-ext">\{it\.ext\}<\/span>\}/);
     assert.match(css, /\.menu-ext \{ font-family: ui-monospace,[^}]*\}/);
     const exts = fileMenuItems({}).filter((i) => i.ext).map((i) => i.ext);
-    assert.deepEqual(exts, ['.fdx', '.fountain', '.pdf', '.csv', '.md', '.fountain', '.draftline']);
+    assert.deepEqual(exts, ['.fdx', '.fountain', '.pdf', '.csv', '.md', '.fountain', '.draftline', '.draftline']);
     assert.ok(fileMenuItems({}).every((i) => !i.label || !/\(\.\w+\)/.test(i.label)), 'no "(.ext)" left in labels');
   });
   it('its shortcut hints are real: Ctrl+O opens, Ctrl+Alt+N starts a script (not Film Noir’s Ctrl+Shift+Alt+N)', () => {

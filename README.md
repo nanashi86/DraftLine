@@ -552,6 +552,10 @@ end with a similar line at most every 30 days. Both are throttled and muted per 
   overwrites: if that project is already in your library, the backup comes in beside it. Your own dictionary wording
   always wins over the backup's. A script in App Storage stays in the browser it was written in, so this is also how you
   move projects between browsers, or between your local DraftLine and the published one.
+- **Share a Copy…** (File ▾ → Backup & Sharing) saves an editable `.draftline` for someone else, built from the script, title page and
+  formatting plus only the parts ticked in its dialog (margin notes, snapshots, Story Bible and characters, Scene Board,
+  production planning and budget; all off to begin with, never remembered). Snapshots that go carry only the ticked parts.
+  The copy gets a new project id and a `sharedFrom` date, so opening it never replaces the original. `lib/shareCopy.js`.
 - **Theme** (**⋮ → Settings…**): **System Default**, the default, follows your device's light or dark setting and
   switches with it; **Espresso Noir** (deep roast and cinematic) and **Editorial Light** (warm linen) stay put once
   picked. Remembered in this browser, and the website's Welcome, Features, Compare and Philosophy pages use the same choice.
@@ -562,7 +566,7 @@ end with a similar line at most every 30 days. Both are throttled and muted per 
   **Export Script** (**PDF** `.pdf`, compiled in DraftLine; **Final Draft** `.fdx`; **Fountain** `.fountain`; and
   **Print Script…**, also **Ctrl+P** — through the print dialog, with the title page as page 0; page 1 is unnumbered,
   pages 2 onward carry a right-aligned "2.", "3." …), **Export Planning & Production** (**Story Bible** `.pdf`, **Scene Breakdown** `.csv` —
-  every scene's breakdown — and the **Spreadsheet**, **Markdown** and **Fountain Outline**) and **Backup** (**Backup Project** `.draftline`, **View Snapshots**).
+  every scene's breakdown — and the **Spreadsheet**, **Markdown** and **Fountain Outline**) and **Backup & Sharing** (**Backup Project** `.draftline`, **Share a Copy…** `.draftline`, **View Snapshots**).
 - The toolbar keeps **Story Bible** and **Characters** visible down to 1380px wide (about a laptop screen); below that,
   Story Bible moves into **⋮** (and stays on Alt+I). Below 1300px the toolbar scrolls sideways.
 - **The DraftLine logo** (top left) opens a small menu: **Welcome to DraftLine**, **Core Philosophy**, **Explore

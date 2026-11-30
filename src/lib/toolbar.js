@@ -75,7 +75,7 @@ export function moreMenuItems({
  */
 export function fileMenuItems({
   onNew, onOpen, onImport, onSample, onTitlePage, onPrint, onCompiledPdf, onBible, onFountain, onFdx, onBreakdownCsv, onBudgetPdf, onBudgetCsv, budgetUnavailable = null, onOutlineCsv, onOutlineMd,
-  onOutlineFountain, onBackup, onSnapshots, snapshotCount = 0, hasScenes = true, onProjects,
+  onOutlineFountain, onBackup, onShare, onSnapshots, snapshotCount = 0, hasScenes = true, onProjects,
 }) {
   return [
     // Projects… first: the same panel as the ▾ beside the title (Alt+P).
@@ -116,8 +116,9 @@ export function fileMenuItems({
     { label: 'Markdown Outline', ext: '.md', onSelect: onOutlineMd, title: 'The Scene Board as a Markdown outline' },
     { label: 'Fountain Outline', ext: '.fountain', onSelect: onOutlineFountain, title: 'The Scene Board as Fountain sections and synopses' },
     { divider: true },
-    { heading: 'Backup' },
+    { heading: 'Backup & Sharing' },
     { label: 'Backup Project', ext: '.draftline', onSelect: onBackup },
+    { label: 'Share a Copy…', ext: '.draftline', onSelect: onShare, title: 'An editable copy for a reader or co-writer: you choose what goes in' },
     { label: 'View Snapshots', hint: String(snapshotCount), onSelect: onSnapshots },
   ];
 }

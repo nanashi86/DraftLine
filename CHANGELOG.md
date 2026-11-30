@@ -4,6 +4,14 @@ All notable changes to DraftLine are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Added
+
+- **Share a Copy.** File → Share a Copy… downloads an editable `.draftline` for a reader or co-writer. The script, title
+  page and formatting are always included; margin notes, snapshots, the Story Bible and characters, the Scene Board and
+  production planning and budget are each left out unless you tick them (all start unticked and are never remembered).
+  Left-out parts are never written, including inside snapshots you do include. The copy opens as a new project, so it
+  can't replace yours. Backup Project is unchanged and still holds everything.
+
 ### Changed
 
 - **Typing is a little quicker in long scripts.** A line is no longer re-measured after every character while it still
