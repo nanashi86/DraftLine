@@ -435,7 +435,6 @@ function Workspace({ boot }) {
   // Phones and touch screens (lib/mobile.js). A phone-width window offers Page · Board (no Split); a
   // touch screen leaves out keyboard-shortcut hints. A desktop with a mouse matches neither.
   const phoneWidth = useMediaQuery(PHONE_QUERY);
-  const tabletWidth = useMediaQuery('(max-width: 1199.98px)');
   const touchUi = useMediaQuery(TOUCH_QUERY);
   const writeViewList = useMemo(() => writeViewsFor(VIEWS, phoneWidth), [phoneWidth]);
   // The phone writing view (Editor `reflow`): on a phone-width touch screen the script is drawn to the
@@ -539,6 +538,7 @@ function Workspace({ boot }) {
   const barRef = useRef(null);
   // The status bar steps its helpers aside when it's short of room (lib/statusFit.js).
   const statusRef = useRef(null);
+  const onScreen = (el) => !!el && el.offsetParent !== null;
   useLayoutEffect(() => watchStatusFit(statusRef.current), []);
   // The author field gives way to the toolbar; with only a sliver left it hides (staying in the
   // layout, invisible, so it can tell when there's room again).
@@ -3493,8 +3493,11 @@ function Workspace({ boot }) {
               items={() => moreMenuItems({
                 // Checked as the menu opens: what the toolbar is showing isn't repeated here. In Plan
                 // the Write panels don't apply, so they never show; Plan's own tools do when tucked away.
-                // Tablets and phones (no status bar history, often no keyboard): first in ⋮. Desktops keep Ctrl+Z and the status bar.
-                history: touchUi || tabletWidth ? { undo, redo, canUndo: canUndo && !isLocked, canRedo: canRedo && !isLocked } : null,
+                // Undo / Redo are always on screen somewhere: the status bar's (until it runs out of room, lib/statusFit.js)
+                // or a phone's element row. Where neither is showing, they're the first two items here.
+                history: onScreen(statusRef.current?.querySelector('.status-history')) || onScreen(document.querySelector('.element-bar .eb-hist'))
+                  ? null
+                  : { undo, redo, canUndo: canUndo && !isLocked, canRedo: canRedo && !isLocked },
                 bibleOnBar: inPlan || isOnBar(bibleBtnRef.current, barRef.current),
                 charactersOnBar: inPlan || isOnBar(charactersBtnRef.current, barRef.current),
                 onBible: () => setDock((d) => openDock(d, 'bible')),
@@ -3870,8 +3873,8 @@ function Workspace({ boot }) {
               <span className="canvas-label">{canvasThemeInfo(canvasTheme).label}</span>
             </button>
             <span className="status-history">
-              <button className="mini" onClick={undo} disabled={!canUndo || isLocked} title="Undo script edit (Ctrl+Z)">↶</button>
-              <button className="mini" onClick={redo} disabled={!canRedo || isLocked} title="Redo (Ctrl+Shift+Z)">↷</button>
+              <button className="mini" onClick={undo} disabled={!canUndo || isLocked} aria-label="Undo" title="Undo script edit (Ctrl+Z)">↶</button>
+              <button className="mini" onClick={redo} disabled={!canRedo || isLocked} aria-label="Redo" title="Redo (Ctrl+Shift+Z)">↷</button>
             </span>
             {/* The phone writing view has no page to zoom: no zoom controls there. */}
             {!phoneView && (

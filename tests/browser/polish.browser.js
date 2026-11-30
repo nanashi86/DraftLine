@@ -29,8 +29,8 @@ before(async () => {
 });
 after(async () => { await browser?.close(); await server?.close(); });
 
-async function open(width, height = 900) {
-  const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: 'dark', hasTouch: width < 500 });
+async function open(width, height = 900, mobile = width < 500) {
+  const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: 'dark', hasTouch: mobile, isMobile: mobile });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -132,21 +132,61 @@ describe('phone', () => {
   }
 });
 
-describe('Undo and Redo in ⋮', () => {
-  it('desktop: no buttons on the bar, none in ⋮ · tablet width: first two items in ⋮, same history as Ctrl+Z', async (t) => {
+const LINE = '.sheet textarea';
+const shown = (page, sel) => page.evaluate((q) => { const e = document.querySelector(q); return !!e && e.offsetParent !== null; }, sel);
+
+describe('Undo and Redo: always on screen somewhere, never needlessly twice', () => {
+  it('desktop: the status bar’s buttons (named), nothing on the top bar, nothing extra in ⋮', async (t) => {
     if (skip) return t.skip(skip);
     const { ctx, page, errors } = await open(1700);
-    const ta = page.locator('.sheet textarea', { hasText: 'Mist over the water' }).first();
+    const ta = page.locator(LINE, { hasText: 'Mist over the water' }).first();
     const before = await ta.inputValue();
     await ta.click();
     await page.keyboard.press('Control+End');
     await page.keyboard.type(' ZZTOP');
-    assert.equal(await page.locator('header.bar').getByRole('button', { name: /^(Undo|Redo)$/ }).count(), 0, 'the bar has no Undo / Redo');
+    const undo = page.locator('.status-history').getByRole('button', { name: 'Undo', exact: true });
+    const redo = page.locator('.status-history').getByRole('button', { name: 'Redo', exact: true });
+    assert.equal(await undo.isVisible(), true);
+    assert.equal(await redo.isDisabled(), true, 'nothing to redo yet');
+    assert.equal(await page.locator('header.bar').getByRole('button', { name: /^(Undo|Redo)$/ }).count(), 0, 'nothing on the top bar');
     await page.locator('.btn-kebab').click();
-    assert.equal(await page.getByRole('menuitem', { name: /^Undo/ }).count(), 0, 'desktop ⋮ is as before');
+    assert.equal(await page.getByRole('menuitem', { name: /^Undo/ }).count(), 0, '⋮ doesn’t repeat them');
     await page.keyboard.press('Escape');
-    await page.setViewportSize({ width: 1000, height: 900 });
-    await page.waitForTimeout(250);
+    await undo.click();
+    assert.equal(await ta.inputValue(), before, 'Undo');
+    await page.keyboard.press('Control+Shift+z');
+    assert.match(await ta.inputValue(), /ZZTOP$/, 'Ctrl+Shift+Z still redoes');
+    await page.keyboard.press('Control+z');
+    assert.equal(await ta.inputValue(), before, 'Ctrl+Z still undoes');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+
+  it('a touch screen: each status-bar button is a real target (40px wide, the bar’s height) with nothing else under it', async (t) => {
+    if (skip) return t.skip(skip);
+    const { ctx, page } = await open(1024, 768, true);
+    const box = await page.locator('.status-history').getByRole('button', { name: 'Undo', exact: true }).boundingBox();
+    const bar = await page.locator('footer.status').boundingBox();
+    assert.ok(box.width >= 40, `wide enough (${box.width})`);
+    assert.ok(box.height <= bar.height, `no taller than the bar (${box.height} / ${bar.height})`);
+    const hit = await page.evaluate(() => {
+      const b = document.querySelector('.status-history button[aria-label="Undo"]').getBoundingClientRect();
+      return [b.left + 2, b.right - 2, b.top + 2, b.bottom - 2].map((v, i) => (i < 2 ? document.elementFromPoint(v, b.top + b.height / 2) : document.elementFromPoint(b.left + b.width / 2, v)).closest('button')?.getAttribute('aria-label'));
+    });
+    assert.deepEqual(hit, ['Undo', 'Undo', 'Undo', 'Undo'], 'every edge of the target is the button itself');
+    assert.equal(await page.evaluate(() => document.querySelector('footer.status').getBoundingClientRect().height), bar.height);
+    await ctx.close();
+  });
+
+  it('a narrow tablet has neither: ⋮ lists them first, and they undo and redo', async (t) => {
+    if (skip) return t.skip(skip);
+    const { ctx, page, errors } = await open(768, 1024, true);
+    assert.equal(await shown(page, '.status-history'), false, 'the status bar has run out of room for them');
+    const ta = page.locator(LINE, { hasText: 'Mist over the water' }).first();
+    const before = await ta.inputValue();
+    await ta.click();
+    await page.keyboard.press('Control+End');
+    await page.keyboard.type(' ZZTOP');
     await page.locator('.btn-kebab').click();
     const items = await page.locator('.menu-pop [role=menuitem]').allTextContents();
     assert.match(items[0], /^Undo/);
@@ -154,13 +194,57 @@ describe('Undo and Redo in ⋮', () => {
     assert.equal(await page.getByRole('menuitem', { name: /^Redo/ }).isDisabled(), true, 'nothing to redo yet');
     await page.getByRole('menuitem', { name: /^Undo/ }).click();
     await page.waitForTimeout(150);
-    assert.equal(await ta.inputValue(), before, '⋮ → Undo takes the typing back');
+    assert.equal(await ta.inputValue(), before, '⋮ → Undo');
     await page.locator('.btn-kebab').click();
     assert.equal(await page.getByRole('menuitem', { name: /^Undo/ }).isDisabled(), true, 'nothing left to undo');
     await page.getByRole('menuitem', { name: /^Redo/ }).click();
     await page.waitForTimeout(150);
-    assert.match(await ta.inputValue(), /ZZTOP$/, '⋮ → Redo brings it back');
+    assert.match(await ta.inputValue(), /ZZTOP$/, '⋮ → Redo');
     assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+
+  it('a phone writing: the element row has them and keeps the caret; ⋮ doesn’t list them while that row shows', async (t) => {
+    if (skip) return t.skip(skip);
+    const { ctx, page } = await open(320, 640);
+    const ta = page.locator(LINE, { hasText: 'Mist over the water' }).first();
+    await ta.click();
+    await page.keyboard.press('Control+End');
+    await page.keyboard.type(' ZZTOP');
+    assert.equal(await shown(page, '.element-bar .eb-hist'), true);
+    await page.locator('.element-bar button[aria-label="Undo"]').click();
+    assert.equal(await page.evaluate(() => document.activeElement?.classList.contains('el-input')), true, 'the caret stays in the script');
+    assert.doesNotMatch(await ta.inputValue(), /ZZTOP/);
+    await ctx.close();
+  });
+
+  it('at every width, from 320 to 1700, Undo and Redo are on screen somewhere (⋮ when nothing else shows them)', async (t) => {
+    if (skip) return t.skip(skip);
+    const { ctx, page } = await open(1700, 900, false);
+    const ta = page.locator(LINE, { hasText: 'Mist over the water' }).first();
+    await ta.click();
+    const seen = [];
+    for (const w of [1700, 1300, 1199, 1100, 1024, 900, 800, 768, 640, 560, 500, 430, 375, 320, 640, 1024, 1700]) {
+      await page.setViewportSize({ width: w, height: 800 });
+      await page.waitForTimeout(250);
+      const status = await shown(page, '.status-history');
+      const row = await shown(page, '.element-bar .eb-hist');
+      let menu = false;
+      if (!status && !row) {
+        await page.locator('.btn-kebab').click();
+        const items = await page.locator('.menu-pop [role=menuitem]').allTextContents();
+        menu = /^Undo/.test(items[0] || '') && /^Redo/.test(items[1] || '');
+        await page.keyboard.press('Escape');
+      } else {
+        await page.locator('.btn-kebab').click();
+        assert.equal(await page.getByRole('menuitem', { name: /^Undo/ }).count(), 0, `${w}px: not listed twice`);
+        await page.keyboard.press('Escape');
+      }
+      seen.push(`${w}:${status ? 'status' : row ? 'row' : menu ? 'menu' : 'NONE'}`);
+      assert.ok(status || row || menu, `${w}px: Undo/Redo reachable on screen`);
+      await page.evaluate(() => { const l = document.querySelector('.sheet .el-action textarea.el-input'); l?.focus(); });
+    }
+    console.log(seen.join(' '));
     await ctx.close();
   });
 });

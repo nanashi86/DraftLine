@@ -621,6 +621,14 @@
 .mini:hover:not(:disabled) { background: var(--hover-bg); }
 .mini:disabled { opacity: 0.35; cursor: default; }
 .zoom-val { font-size: 11px; min-width: 40px; }
+/* Undo / Redo in the status bar: a 24px target with a mouse (WCAG 2.2 minimum), and on a touch screen the bar's
+   whole height by 40px across. The bar is 30px tall either way and the glyphs stay where they were; only the
+   area that answers a tap grows, and nothing else sits within it. */
+.status-history .mini { min-width: 24px; height: 24px; }
+@media (hover: none) and (pointer: coarse) {
+  .status-history { gap: 0; }
+  .status-history .mini { min-width: 40px; height: calc(var(--status-h) - 1px); border-radius: 0; }
+}
 
 /* Page colour toggle: a swatch of the current page, then its name */
 /* Density · Optimal: plain muted text (no risks, nothing to step through). */

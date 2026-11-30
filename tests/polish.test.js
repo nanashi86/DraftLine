@@ -79,21 +79,29 @@ describe('wiring', () => {
   });
 });
 
-describe('Undo and Redo in ⋮', () => {
-  it('first two items on tablets and phones; no dedicated top-bar buttons; disabled when unavailable', async () => {
+describe('Undo and Redo: always on screen somewhere, never needlessly twice', () => {
+  it('⋮ lists them first, dimmed when unavailable, only where nothing else on screen does', async () => {
     const { moreMenuItems } = await import('../src/lib/toolbar.js');
     const base = { onSnapshots() {}, onNotes() {}, onShortcuts() {}, onAbout() {} };
     const hist = { undo() {}, redo() {}, canUndo: true, canRedo: false };
-    const desk = moreMenuItems({ ...base, history: null }).map((i) => i.label);
-    assert.ok(!desk.includes('Undo') && !desk.includes('Redo'), 'desktops: Ctrl+Z and the status bar, as before');
+    const other = moreMenuItems({ ...base, history: null }).map((i) => i.label);
+    assert.ok(!other.includes('Undo') && !other.includes('Redo'));
     const off = moreMenuItems({ ...base, history: hist });
     assert.deepEqual(off.slice(0, 3).map((i) => i.label || 'divider'), ['Undo', 'Redo', 'divider']);
     assert.equal(off[0].hint, 'Ctrl+Z');
     assert.equal(off[0].disabled, false);
     assert.equal(off[1].disabled, true, 'nothing to redo: dimmed');
     const app = read('App.jsx');
-    assert.match(app, /history: touchUi \|\| tabletWidth \? \{ undo, redo, canUndo: canUndo && !isLocked, canRedo: canRedo && !isLocked \} : null/);
-    assert.doesNotMatch(app, /bar-history|undoBarRef/, 'the top bar is as it was');
+    assert.match(app, /history: onScreen\(statusRef\.current\?\.querySelector\('\.status-history'\)\) \|\| onScreen\(document\.querySelector\('\.element-bar \.eb-hist'\)\)\n\s+\? null/, 'asked of what is really showing, not of a width');
+    assert.doesNotMatch(app, /bar-history|undoBarRef|tabletWidth/, 'the top bar is as it was');
     assert.doesNotMatch(read('App.css'), /bar-history/);
+  });
+  it('the status bar’s buttons are named, and bigger to a finger without a taller bar', () => {
+    const app = read('App.jsx');
+    assert.match(app, /disabled=\{!canUndo \|\| isLocked\} aria-label="Undo"/);
+    assert.match(app, /disabled=\{!canRedo \|\| isLocked\} aria-label="Redo"/);
+    const css = read('App.css');
+    assert.match(css, /\.status-history \.mini \{ min-width: 24px; height: 24px; \}/);
+    assert.match(css, /@media \(hover: none\) and \(pointer: coarse\) \{\s*\.status-history \{ gap: 0; \}\s*\.status-history \.mini \{ min-width: 40px; height: calc\(var\(--status-h\) - 1px\)/);
   });
 });
