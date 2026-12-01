@@ -6,6 +6,14 @@ All notable changes to DraftLine are recorded here. The format follows [Keep a C
 
 ### Added
 
+- **Bring in Notes….** File → Bring in Notes… brings a reviewer's margin notes back from the copy they returned (a script in
+  Projects, or a `.draftline` file that is read and then forgotten). You review first (**Ready to add**, **The line
+  changed**, **Not added**), then the chosen notes appear in Margin Notes under **From reviewers**, beside your own. Notes
+  match only by the lines' own ids, so a note whose line is gone is listed, never guessed at. Your notes, your script and
+  everything else are untouched; reviewer names and their own dates and history are kept; the same file twice adds nothing;
+  each reviewer note can be resolved, reopened or removed; one undo reverses an import. Notes from different reviewers
+  never overwrite each other, even with the same name or none. They never go into print,
+  PDF, Fountain, Final Draft or a shared copy.
 - **Shared copies and Compare with….** A file made by Share a Copy now opens as a project marked **Shared copy · date** in
   Projects, and when it looks like a script you already have, one notice says it **may be related** to it (with
   **Compare…**). Nothing is stored in what you share, and DraftLine never says two scripts are the same. **File → Compare

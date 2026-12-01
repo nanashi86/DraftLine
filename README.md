@@ -573,6 +573,15 @@ end with a similar line at most every 30 days. Both are throttled and muted per 
   nothing about it is stored in what you share). **File ▾ → Compare with…** compares the open script, read-only, with
   another script, a snapshot or a `.draftline` file read in memory (never added to your library); related scripts are
   listed first as **Possibly related**. Same Compare window as snapshots, plus **Swap sides**.
+- **Bring in Notes…** (File ▾ → Backup & Sharing) — the way back from Share a Copy. A reviewer's margin notes, from a returned
+  script in Projects or a `.draftline` file (read in memory, never added to your library), are listed for review first
+  (**Ready to add**, **The line changed**, **Not added**), then added beside your own notes under **From reviewers** in Margin
+  Notes. Matching is by the lines' own ids only, so a note whose line is gone, or is listed twice, is reported and never placed.
+  Your notes, text, formatting, title page, Board, Plan, Synopsis and Story Bible are never touched; names and dates are kept;
+  importing the same file twice adds nothing, and unticked or unplaced notes are offered again; an edited version of a note
+  already brought in replaces that entry (the old text goes into its history), but a name alone never identifies a reviewer, so
+  two people can never overwrite each other; each entry can be resolved, reopened or removed; one undo reverses an import. Reviewers' notes are never in
+  print, PDF, Fountain, Final Draft or a shared copy. `lib/reviewFeedback.js`.
 - **Theme** (**⋮ → Settings…**): **System Default**, the default, follows your device's light or dark setting and
   switches with it; **Espresso Noir** (deep roast and cinematic) and **Editorial Light** (warm linen) stay put once
   picked. Remembered in this browser, and the website's Welcome, Features, Compare and Philosophy pages use the same choice.
@@ -699,6 +708,7 @@ src/
   lib/findReplace.js       Find & Replace: matches, replace one / all (formatting kept)
   lib/reports.js           Plan → Reports: scenes, characters, locations, script; CSV
   lib/relatedScripts.js    Shared-copy label and "Possibly related" matching (Compare with…)
+  lib/reviewFeedback.js    Reviewer notes: plan/apply an import, fingerprints, resolve/remove (Bring in Notes…)
   lib/scriptDiff.js        Snapshot Compare: Myers diff by element and word (+ scriptDiff.worker.js, scriptDiffAsync.js)
   lib/storyDna.js          Story DNA blueprint model
   lib/structureDictionary.js  the 11 structure terms (starter wording) and your overrides

@@ -333,6 +333,14 @@
 .note-mark.is-resolved svg path + path { stroke: #8a867e; }
 .note-mark.is-resolved:hover,
 .note-mark.is-resolved.is-open { background: color-mix(in srgb, #9a9890 18%, transparent); color: #6e6a64; box-shadow: none; }
+/* Open notes from a reviewer (Phase 7C): the same marker in a cool tint, so it reads as someone else's. A line that
+   also has a note of your own keeps the yellow marker and gains a small blue corner. */
+.note-mark.is-feedback { border-color: #6f9bd6; background: #d9e8fa; color: #284f80; }
+.note-mark.is-feedback svg { stroke: #284f80; }
+.note-mark.is-feedback svg path + path { stroke: #d9e8fa; }
+.note-mark.is-feedback:hover,
+.note-mark.is-feedback.is-open { background: #bcd5f2; color: #1d3c61; box-shadow: 0 0 0 2px color-mix(in srgb, #6f9bd6 40%, transparent); }
+.note-mark.has-feedback::after { content: ''; position: absolute; right: -3px; bottom: -3px; width: 7px; height: 7px; border: 1px solid #fff; border-radius: 50%; background: #3f78bd; }
 .note-mark:focus-visible,
 .note-add:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* ＋ appears only while you hover the line (or the gutter beside it). */

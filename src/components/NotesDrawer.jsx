@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { hasNote, isResolved, noteHistory, notedLines } from '../lib/editorialNotes.js';
+import { feedbackLines } from '../lib/reviewFeedback.js';
 import './NotesDrawer.css';
 
 const stamp = (ms) => (ms ? new Date(ms).toLocaleString(undefined, {
@@ -68,7 +69,7 @@ function Signature({ value, onSave }) {
  */
 export default function NotesDrawer({
   open, blocks, noteId, pageOf, projectTitle, signature = '', onSelect, onChange, onDelete, onRestoreVersion, onResolve, onReopen,
-  onSign, onJump, onClose,
+  onSign, onJump, onClose, onReviewResolve, onReviewReopen, onReviewRemove, onBringIn,
 }) {
   const panelRef = useRef(null);
   const editorRef = useRef(null);
@@ -76,8 +77,11 @@ export default function NotesDrawer({
   const block = noteId ? blocks.find((b) => b.id === noteId) : null;
   const current = block && hasNote(block) ? block : null;
   const all = notedLines(blocks, pageOf);
-  const openCount = all.filter((l) => !l.done).length;
-  const resolvedCount = all.length - openCount;
+  const feedback = feedbackLines(blocks, pageOf); // notes brought in from reviewers' copies (lib/reviewFeedback.js)
+  const total = all.length + feedback.length;
+  const openCount = all.filter((l) => !l.done).length + feedback.filter((l) => !l.done).length;
+  const resolvedCount = total - openCount;
+  const [removeKey, setRemoveKey] = useState(null); // the reviewer note that is asking to be removed
   // Which list the drawer shows. It follows the note you open: a resolved note from the margin shows Resolved.
   const [view, setView] = useState('open');
   const currentDone = current ? isResolved(current) : null;
@@ -87,8 +91,16 @@ export default function NotesDrawer({
     setSynced(followKey);
     setView(currentDone ? 'resolved' : 'open');
   }
+  // A margin marker with only reviewers' notes opens the list those notes are in.
+  const fbHere = !current && noteId ? feedback.filter((f) => f.id === noteId) : [];
+  const fbKey = fbHere.length ? `fb:${noteId}:${fbHere.some((f) => !f.done)}` : null;
+  if (fbKey && fbKey !== synced) {
+    setSynced(fbKey);
+    setView(fbHere.some((f) => !f.done) ? 'open' : 'resolved');
+  }
   const shown = resolvedCount === 0 && view === 'resolved' && !current ? 'open' : view;
   const lines = all.filter((l) => (shown === 'resolved') === l.done);
+  const fbShown = feedback.filter((l) => (shown === 'resolved') === l.done);
   const showCurrent = current && (shown === 'resolved') === currentDone;
   const at = showCurrent ? lines.findIndex((l) => l.id === current.id) : -1;
   const info = showCurrent ? all.find((l) => l.id === current.id) : null;
@@ -142,7 +154,7 @@ export default function NotesDrawer({
           <h2>Margin Notes</h2>
           <div className="pb-sub">
             {projectTitle?.trim() || 'Untitled'} ·{' '}
-            {resolvedCount > 0 ? `${openCount} open · ${resolvedCount} resolved` : `${all.length} ${all.length === 1 ? 'note' : 'notes'}`}
+            {resolvedCount > 0 ? `${openCount} open · ${resolvedCount} resolved` : `${total} ${total === 1 ? 'note' : 'notes'}`}
             {' '}· private: not in PDF or Fountain, kept in backups
           </div>
         </div>
@@ -231,15 +243,16 @@ export default function NotesDrawer({
               </details>
             )}
           </section>
-        ) : all.length > 0 ? (
+        ) : total > 0 ? (
           <p className="nd-hint">
-            {lines.length === 0
+            {lines.length === 0 && fbShown.length === 0
               ? (shown === 'open' ? 'No open notes. ' : 'No resolved notes yet. ')
               : ''}
-            {lines.length === 0 && shown === 'open' && resolvedCount > 0 && (
+            {lines.length === 0 && fbShown.length === 0 && shown === 'open' && resolvedCount > 0 && (
               <button type="button" className="nd-link" onClick={() => setView('resolved')}>Show resolved</button>
             )}
             {lines.length > 0 && 'Choose a note below to read or edit it.'}
+            {lines.length === 0 && fbShown.length > 0 && 'Notes from your reviewers are below.'}
           </p>
         ) : (
           <p className="nd-hint">
@@ -250,7 +263,11 @@ export default function NotesDrawer({
 
         {lines.length > 0 && (
           <section className="nd-all" aria-label={shown === 'resolved' ? 'Resolved notes' : 'Open notes'}>
-            <h3>{shown === 'resolved' ? 'Resolved notes' : resolvedCount > 0 ? 'Open notes' : 'All notes'}</h3>
+            <h3>
+              {feedback.length > 0
+                ? `Your ${shown === 'resolved' ? 'resolved ' : ''}notes · ${lines.length}`
+                : shown === 'resolved' ? 'Resolved notes' : resolvedCount > 0 ? 'Open notes' : 'All notes'}
+            </h3>
             <ol>
               {lines.map((l) => (
                 <li key={l.id}>
@@ -272,7 +289,63 @@ export default function NotesDrawer({
             </ol>
           </section>
         )}
+
+        {fbShown.length > 0 && (
+          <section className="nd-fb" aria-label="Notes from reviewers">
+            <h3>{shown === 'resolved' ? 'From reviewers, resolved' : 'From reviewers'} · {fbShown.length}</h3>
+            <ol>
+              {fbShown.map((f) => (
+                <li key={`${f.id}:${f.key}`} className={`nd-fb-item${f.done ? ' is-done' : ''}${f.id === noteId ? ' is-on' : ''}`}>
+                  <div className="nd-fb-head">
+                    <b>{f.by || 'Unsigned'}</b>
+                    <span>{f.at ? stamp(f.at) : ''}</span>
+                  </div>
+                  <button type="button" className="nd-fb-line" onClick={() => onJump(f.id)} title="Go to this line in the script">
+                    {f.label}{f.page ? ` · p. ${f.page}` : ''} — <span>{f.excerpt}</span>
+                  </button>
+                  <button type="button" className="nd-fb-text" onClick={() => onJump(f.id)} title="Go to this line in the script">{f.text}</button>
+                  {f.ofYours && <p className="nd-fb-sub">Edited a note of yours. Your own note is unchanged.</p>}
+                  {f.done && <p className="nd-fb-sub">Resolved {f.doneAt ? day(f.doneAt) : ''}</p>}
+                  {f.log.length > 0 && (
+                    <details className="nd-history nd-fb-history">
+                      <summary>History · {f.log.length} earlier {f.log.length === 1 ? 'version' : 'versions'}</summary>
+                      <ol>
+                        {f.log.map((h, i) => (
+                          <li key={`${h.at}-${i}`}>
+                            <div className="nd-history-head"><time dateTime={new Date(h.at).toISOString()}>{stamp(h.at)}</time></div>
+                            <p>{h.text}</p>
+                          </li>
+                        ))}
+                      </ol>
+                    </details>
+                  )}
+                  <div className="nd-fb-actions">
+                    {f.done ? (
+                      <button type="button" className="btn" onClick={() => onReviewReopen(f.id, f.key)}>Reopen</button>
+                    ) : (
+                      <button type="button" className="btn is-primary" onClick={() => onReviewResolve(f.id, f.key)}>Resolve</button>
+                    )}
+                    {removeKey === f.key ? (
+                      <span className="nd-confirm" role="group" aria-label="Remove this note?">
+                        Remove this note?
+                        <button type="button" className="btn nd-danger" onClick={() => { setRemoveKey(null); onReviewRemove(f.id, f.key); }}>Remove</button>
+                        <button type="button" className="btn" onClick={() => setRemoveKey(null)}>Keep</button>
+                      </span>
+                    ) : (
+                      <button type="button" className="btn nd-del" onClick={() => setRemoveKey(f.key)}>Remove</button>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
       </div>
+      {onBringIn && (
+        <footer className="nd-bring">
+          <button type="button" className="nd-link" onClick={onBringIn}>Bring in notes from a returned copy…</button>
+        </footer>
+      )}
       {(all.length > 0 || signature) && <Signature key={signature} value={signature} onSave={onSign} />}
     </aside>
   );

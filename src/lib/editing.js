@@ -3,12 +3,13 @@
 // key should fall through to the browser's normal behaviour.
 
 import { concatMarks, withMarks } from './formatting.js';
+import { mergeReviewNotes } from './reviewFeedback.js';
 
 const isEmpty = (b) => b.text.trim() === '';
 
 /** A joins B: text, margin notes and inline formatting all carry over. */
 function join(a, b) {
-  return withMarks({ ...withoutNote(a), text: a.text + b.text, ...mergeNotes(a, b) }, concatMarks(a.marks, a.text.length, b.marks));
+  return withMarks({ ...withoutNote(a), text: a.text + b.text, ...mergeNotes(a, b), ...mergeReviewNotes(a, b) }, concatMarks(a.marks, a.text.length, b.marks));
 }
 
 // Joined notes stay resolved only if every note that joined was: a still-open note is never hidden by a resolved one.

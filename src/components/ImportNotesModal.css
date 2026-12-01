@@ -1,0 +1,39 @@
+/* File → Bring in Notes… (ImportNotesModal.jsx): review the returned notes, then a short report. */
+.sn-modal.inn {
+  width: min(600px, calc(100vw - 32px));
+  max-height: min(760px, calc(100dvh - 32px));
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sn-modal.inn[open] { display: flex; }
+.inn-head { padding: 18px 22px 8px; }
+.inn-head h2 { margin: 0; font-size: 17px; font-weight: 650; overflow-wrap: anywhere; }
+.inn-head p { margin: 6px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.inn-head .inn-warn { padding: 7px 10px; border: 1px solid var(--line-soft); border-left: 3px solid #e3c34a; border-radius: 7px; background: var(--field); color: var(--text); }
+.inn-scroll { flex: 1; min-height: 0; overflow: auto; padding: 4px 22px 12px; }
+.inn-scroll h3 { margin: 14px 0 6px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.inn-hint { margin: 6px 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.inn-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.inn-row { min-width: 0; border: 1px solid var(--line-soft); border-radius: 9px; background: color-mix(in srgb, var(--field) 55%, transparent); }
+.inn-row label { display: flex; align-items: flex-start; gap: 10px; padding: 9px 11px; cursor: pointer; }
+.inn-row input[type='checkbox'] { flex: none; margin: 3px 0 0; width: 16px; height: 16px; accent-color: var(--accent); }
+.inn-dot { flex: none; width: 6px; height: 6px; margin: 7px 5px 0 5px; border-radius: 50%; background: var(--line-soft); }
+.inn-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.inn-who { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); }
+.inn-who b { color: var(--text); font-weight: 650; overflow-wrap: anywhere; }
+.inn-line { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inn-line span { font-family: 'Courier Prime', 'Courier New', monospace; }
+.inn-text { font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.inn-sub { font-size: 11.5px; color: var(--muted); }
+.inn-row:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+.inn-foot { display: flex; align-items: center; gap: 8px; padding: 12px 22px 16px; border-top: 1px solid var(--line-soft); }
+.inn-spacer { flex: 1; }
+.inn-foot .btn.is-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.inn-foot .btn.is-primary:disabled { opacity: 0.45; cursor: default; }
+@media (max-width: 560px) {
+  .sn-modal.inn { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
+  .inn-head, .inn-scroll, .inn-foot { padding-left: 14px; padding-right: 14px; }
+  .inn-foot { flex-wrap: wrap; }
+  .inn-foot .btn { min-height: 40px; }
+}

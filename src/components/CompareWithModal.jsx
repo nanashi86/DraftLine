@@ -29,8 +29,10 @@ function Choice({ title, lines, tag, related, onClick, buttonRef }) {
  *   - a .draftline file, read in memory only: it is never added to your library.
  * `loadChoices()` → { related, others } (lib/relatedScripts.js sortForCompare); `onScript(record)`,
  * `onFile({ title, script, fileName, receivedCopy })` and `onSnapshots()` carry the choice out.
+ * With `notes` the same list picks the returned copy to bring reviewers' notes in from (no snapshots; the file is
+ * still read in memory only).
  */
-export default function CompareWithModal({ loadChoices, onScript, onFile, onSnapshots, onClose }) {
+export default function CompareWithModal({ loadChoices, onScript, onFile, onSnapshots, onClose, notes = false }) {
   const [choices, setChoices] = useState(null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -77,8 +79,11 @@ export default function CompareWithModal({ loadChoices, onScript, onFile, onSnap
   return (
     <Dialog className="cw" labelledBy="cw-title" onClose={onClose}>
       <header className="cw-head">
-        <h2 id="cw-title">Compare with…</h2>
-        <p>Read-only. Nothing in your script changes, and nothing is added to your library.</p>
+        <h2 id="cw-title">{notes ? 'Bring in notes from…' : 'Compare with…'}</h2>
+        <p>{notes
+          ? 'Choose the copy your reviewer sent back. You’ll see their notes first; nothing is added until you say so, and your script’s text is never changed.'
+          : 'Read-only. Nothing in your script changes, and nothing is added to your library.'}
+        </p>
       </header>
       <div className="cw-body" aria-busy={!choices}>
         {!choices && <p className="cw-note">Looking through your scripts…</p>}
@@ -95,20 +100,23 @@ export default function CompareWithModal({ loadChoices, onScript, onFile, onSnap
                 onClick={() => onScript(p)}
               />
             ))}
+            {!notes && (
+              <Choice
+                buttonRef={rows.length === 0 ? firstRef : undefined}
+                title="Your snapshots…"
+                lines={['Compare a past version of this script']}
+                onClick={onSnapshots}
+              />
+            )}
             <Choice
-              buttonRef={rows.length === 0 ? firstRef : undefined}
-              title="Your snapshots…"
-              lines={['Compare a past version of this script']}
-              onClick={onSnapshots}
-            />
-            <Choice
+              buttonRef={notes && rows.length === 0 ? firstRef : undefined}
               title="Choose a .draftline file…"
-              lines={['Compare a file without adding it to your library.']}
+              lines={[notes ? 'Read their notes from the file without adding it to your library.' : 'Compare a file without adding it to your library.']}
               onClick={() => fileRef.current?.click()}
             />
           </ul>
         )}
-        {choices && rows.length === 0 && <p className="cw-note">You have no other scripts here yet. A snapshot or a file can still be compared.</p>}
+        {choices && rows.length === 0 && <p className="cw-note">{notes ? 'You have no other scripts here yet. A returned file can still be chosen.' : 'You have no other scripts here yet. A snapshot or a file can still be compared.'}</p>}
         {error && <p className="cw-error" role="alert">{error}</p>}
         <input ref={fileRef} type="file" accept=".draftline" hidden onChange={readFile} data-testid="cw-file" />
       </div>

@@ -75,7 +75,7 @@ export function moreMenuItems({
  */
 export function fileMenuItems({
   onNew, onOpen, onImport, onSample, onTitlePage, onPrint, onCompiledPdf, onBible, onFountain, onFdx, onBreakdownCsv, onBudgetPdf, onBudgetCsv, budgetUnavailable = null, onOutlineCsv, onOutlineMd,
-  onOutlineFountain, onBackup, onShare, onSnapshots, onCompareWith, snapshotCount = 0, hasScenes = true, onProjects,
+  onOutlineFountain, onBackup, onShare, onSnapshots, onCompareWith, onBringIn, snapshotCount = 0, hasScenes = true, onProjects,
 }) {
   return [
     // Projects… first: the same panel as the ▾ beside the title (Alt+P).
@@ -121,5 +121,6 @@ export function fileMenuItems({
     { label: 'Share a Copy…', ext: '.draftline', onSelect: onShare, title: 'An editable copy for a reader or co-writer: you choose what goes in' },
     { label: 'View Snapshots', hint: String(snapshotCount), onSelect: onSnapshots },
     ...(onCompareWith ? [{ label: 'Compare with…', onSelect: onCompareWith, title: 'See how this script differs from another script, a snapshot or a .draftline file. Read-only: nothing is changed or added to your library' }] : []),
+    ...(onBringIn ? [{ label: 'Bring in Notes…', onSelect: onBringIn, title: 'Add a reviewer’s margin notes from a returned copy. You choose which; your script and your own notes are never changed' }] : []),
   ];
 }

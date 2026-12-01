@@ -49,6 +49,7 @@ const ExportBibleModal = lazy(() => import('./components/ExportBibleModal.jsx'))
 const ExportBudgetModal = lazy(() => import('./components/ExportBudgetModal.jsx'));
 const SnapshotCompare = lazy(() => import('./components/SnapshotCompare.jsx'));
 const CompareWithModal = lazy(() => import('./components/CompareWithModal.jsx'));
+const ImportNotesModal = lazy(() => import('./components/ImportNotesModal.jsx'));
 // The Scene Board (Board / Split views) loads the first time it's shown.
 const BeatBoard = lazy(() => import('./components/BeatBoard.jsx'));
 // The Plan workspace (Breakdowns · Stripboard) loads the first time you switch to it.
@@ -68,6 +69,7 @@ import NotesDrawer from './components/NotesDrawer.jsx';
 import CueBioCard from './components/CueBioCard.jsx';
 import { RestorePrompt, SnapshotPrompt, SnapshotsDrawer } from './components/Snapshots.jsx';
 import { addRevision, changedSince, createRevision, getRevision, partsOf, removeRevision } from './lib/revisions.js';
+import { applyImport, feedbackCounts, removeReview, reopenReview, resolveReview } from './lib/reviewFeedback.js';
 import { adjacentNote, endNoteSession, hasNote, noteCounts, reopenNote, resolveNote, restoreNoteVersion, setNoteText, startNote } from './lib/editorialNotes.js';
 import { readSignature, saveSignature } from './lib/noteSignature.js';
 import { cleanReceived, sortForCompare } from './lib/relatedScripts.js';
@@ -403,6 +405,8 @@ function Workspace({ boot }) {
   const [restoreId, setRestoreId] = useState(null); // the snapshot waiting on "Restore?"
   const [compareId, setCompareId] = useState(null); // the snapshot open in Compare (read-only)
   const [compareWithOpen, setCompareWithOpen] = useState(false); // File → Compare with… (the chooser)
+  const [bringInOpen, setBringInOpen] = useState(false); // File → Bring in Notes… (the chooser for a returned copy)
+  const [bringInFile, setBringInFile] = useState(null); // the returned copy being reviewed: { title, script } (read in memory, never stored)
   const [compareOther, setCompareOther] = useState(null); // another script or file open in Compare: { title, kind, script, fileName? } (read-only, never stored)
   const [noteId, setNoteId] = useState(null); // the element whose margin note the Notes drawer shows
   const noteSession = useRef(null); // { id, start } — the note's text when this editing stretch began
@@ -1086,8 +1090,13 @@ function Workspace({ boot }) {
   }, [set]);
 
   /** Open element `id`'s note in the drawer — starting one (or quoting a selection into it) as needed. */
-  const openNote = useCallback((id, { quote = '' } = {}) => {
+  const openNote = useCallback((id, { quote = '', feedback = false } = {}) => {
     if (noteSession.current?.id !== id) endNoteEditing();
+    if (feedback) { // the margin marker of a line that only has reviewers' notes: show them, start nothing
+      setNoteId(id);
+      setDock('notes');
+      return;
+    }
     const b = latest.current.blocks.find((x) => x.id === id);
     if (!b) return;
     if (!noteSession.current) noteSession.current = { id, start: hasNote(b) ? b.note : null };
@@ -1165,7 +1174,13 @@ function Workspace({ boot }) {
   const [densityMode, setDensityMode] = useState(false);
   const [densityIndex, setDensityIndex] = useState(-1); // which skim risk the stepper is on (-1: none yet)
   // Counts in the status bar and menu are open notes; resolved ones are in the drawer under Resolved.
-  const { open: noteCount, resolved: resolvedNoteCount } = useMemo(() => noteCounts(blocks), [blocks]);
+  // Notes from reviewers (lib/reviewFeedback.js) are counted with them.
+  // Final Draft export counts only your own notes: reviewers' notes never leave in an export.
+  const ownNotes = useMemo(() => noteCounts(blocks), [blocks]);
+  const { open: noteCount, resolved: resolvedNoteCount } = useMemo(() => {
+    const theirs = feedbackCounts(blocks);
+    return { open: ownNotes.open + theirs.open, resolved: ownNotes.resolved + theirs.resolved };
+  }, [blocks, ownNotes]);
   // Format Doctor support line (lib/supportTips.js): decided when the report opens clean, or when a
   // fix in it resolves the last finding, and at most every 30 days. "Clean" means no findings at
   // all, ignored ones included: Ignore hides a finding, it doesn't resolve it.
@@ -1945,6 +1960,26 @@ function Workspace({ boot }) {
     const library = await projects.getAllProjects();
     return sortForCompare(s.blocks, s.projectId, library);
   }, []);
+
+  // ---- Bring in Notes… (File menu): reviewers' margin notes from a returned copy (lib/reviewFeedback.js) ----
+  // The returned copy is only read. What is written is `reviewNotes` on elements that exist here, in one undo step.
+  const openBringIn = useCallback(() => {
+    if (isLocked) { notifyLocked(); return; }
+    if (projectLocked) { notify('This script is locked — unlock it (the padlock in Projects) to bring in notes'); return; }
+    endNoteEditing();
+    setBringInOpen(true);
+  }, [isLocked, projectLocked, notifyLocked, notify, endNoteEditing]);
+  const applyBringIn = useCallback((items) => {
+    const r = applyImport(latest.current.blocks, items);
+    if (r.added + r.updated > 0) set((prev) => applyImport(prev, items).blocks);
+    return { added: r.added, updated: r.updated };
+  }, [set]);
+  const reviewResolve = useCallback((id, key) => set((prev) => resolveReview(prev, id, key)), [set]);
+  const reviewReopen = useCallback((id, key) => set((prev) => reopenReview(prev, id, key)), [set]);
+  const reviewRemove = useCallback((id, key) => {
+    set((prev) => removeReview(prev, id, key));
+    notify('Reviewer note removed · you can undo this');
+  }, [set, notify]);
 
   // ---- Snapshots (Revisions): labelled checkpoints of the whole project, kept with it ----
   const takeSnapshot = useCallback((label) => {
@@ -3174,6 +3209,7 @@ function Workspace({ boot }) {
     onShare: openShare,
     onSnapshots: () => setDock((d) => openDock(d, 'snapshots')),
     onCompareWith: () => setCompareWithOpen(true),
+    onBringIn: openBringIn,
     snapshotCount: revisions.length,
   });
   // Ctrl+O and Ctrl+Alt+N (the global shortcuts below) run the same New / Open as the menu.
@@ -4333,6 +4369,10 @@ function Workspace({ boot }) {
           onReopen={reopenNoteById}
           onJump={(id) => editorRef.current?.focusBlock(id)}
           onClose={closeNotes}
+          onReviewResolve={reviewResolve}
+          onReviewReopen={reviewReopen}
+          onReviewRemove={reviewRemove}
+          onBringIn={openBringIn}
         />
 
         {snapshotPrompt && (
@@ -4364,6 +4404,28 @@ function Workspace({ boot }) {
               onScript={(p) => { setCompareWithOpen(false); setCompareOther({ title: p.title?.trim() || 'Untitled', kind: 'script', script: p.script }); }}
               onFile={(f) => { setCompareWithOpen(false); setCompareOther({ title: f.title, kind: 'file', fileName: f.fileName, script: f.script }); }}
               onSnapshots={() => { setCompareWithOpen(false); setDock((d) => openDock(d, 'snapshots')); }}
+            />
+          </Suspense>
+        )}
+        {bringInOpen && (
+          <Suspense fallback={null}>
+            <CompareWithModal
+              notes
+              loadChoices={loadCompareChoices}
+              onClose={() => setBringInOpen(false)}
+              onScript={(p) => { setBringInOpen(false); setBringInFile({ title: p.title?.trim() || 'Untitled', script: p.script }); }}
+              onFile={(f) => { setBringInOpen(false); setBringInFile({ title: f.title, script: f.script }); }}
+            />
+          </Suspense>
+        )}
+        {bringInFile && (
+          <Suspense fallback={null}>
+            <ImportNotesModal
+              blocks={blocks}
+              file={bringInFile}
+              onApply={applyBringIn}
+              onOpenNotes={() => { setBringInFile(null); setNoteId(null); setDock('notes'); }}
+              onClose={() => setBringInFile(null)}
             />
           </Suspense>
         )}
@@ -4507,8 +4569,8 @@ function Workspace({ boot }) {
         {fdxOpen && (
           <ExportFdxModal
             includeNotes={!!meta.fdxIncludeNotes}
-            noteCount={noteCount}
-            resolvedCount={resolvedNoteCount}
+            noteCount={ownNotes.open}
+            resolvedCount={ownNotes.resolved}
             onChange={setFdxNotes}
             onClose={() => setFdxOpen(false)}
             onDownload={() => {

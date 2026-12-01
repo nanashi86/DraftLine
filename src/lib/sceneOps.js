@@ -35,7 +35,7 @@ export function sceneBlocks(blocks, sceneId) {
  */
 export function freshCopy(chunk, { notes = 'current' } = {}) {
   return chunk.map((b) => {
-    const { [NOTE_LOG]: log, ...rest } = b; // eslint-disable-line no-unused-vars
+    const { [NOTE_LOG]: log, reviewNotes, ...rest } = b; // eslint-disable-line no-unused-vars -- reviewers' notes stay with the original lines
     const out = { ...jsonCopy(rest), id: newId() };
     if (b.type === 'scene') out.copied = true; // a copy no Board card may claim by heading text (sceneSync relink)
     if (notes === 'none') {

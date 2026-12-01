@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, use
 import AutoTextarea from './AutoTextarea.jsx';
 import { pasteIntoAction, pasteParagraphs } from '../lib/pasteAction.js';
 import { hasNote, isResolved } from '../lib/editorialNotes.js';
+import { hasAnyFeedback, hasFeedback } from '../lib/reviewFeedback.js';
 import { linePxFor } from '../lib/zoom.js';
 import { lockedKeyAction } from '../lib/lock.js';
 import { revealAndPulse } from '../lib/reveal.js';
@@ -187,20 +188,23 @@ function marginStyle(lines, gaps) {
  * positioned, so they add nothing to line counts or pagination, and never print.
  */
 function NoteMarker({ block, open, onOpen }) {
-  const noted = hasNote(block);
-  const done = isResolved(block);
-  const text = noted ? block.note.trim() : '';
-  const preview = noted ? (text ? text.split('\n')[0] : 'Empty note') : '';
+  const own = hasNote(block);
+  const ownOpen = own && !isResolved(block);
+  const feedback = hasFeedback(block); // open notes from reviewers (lib/reviewFeedback.js)
+  const noted = own || hasAnyFeedback(block);
+  const done = !ownOpen && !feedback; // nothing open here: the hollow marker, as for a resolved note of your own
+  const text = own ? block.note.trim() : '';
+  const preview = own ? (text ? text.split('\n')[0] : 'Empty note') : 'From a reviewer';
   const open_ = (e) => {
     e.preventDefault();
-    onOpen(block.id);
+    onOpen(block.id, own || !noted ? undefined : { feedback: true }); // a line with only reviewer notes opens the drawer without starting a note of your own
   };
   return (
     <button
       type="button"
-      className={noted ? `note-mark${open ? ' is-open' : ''}${done ? ' is-resolved' : ''}` : 'note-add'}
-      title={noted ? `${done ? 'Resolved note' : 'Note'}: ${preview}  ·  Alt+N` : 'Add a margin note  ·  Alt+N'}
-      aria-label={noted ? `${done ? 'Resolved margin note' : 'Margin note'}: ${preview}` : 'Add a margin note'}
+      className={noted ? `note-mark${open ? ' is-open' : ''}${done ? ' is-resolved' : ''}${!done && !ownOpen ? ' is-feedback' : ''}${ownOpen && feedback ? ' has-feedback' : ''}` : 'note-add'}
+      title={noted ? `${own ? (done ? 'Resolved note' : 'Note') : 'Reviewer note'}: ${preview}${own && feedback ? '  ·  plus notes from reviewers' : ''}  ·  Alt+N` : 'Add a margin note  ·  Alt+N'}
+      aria-label={noted ? `${own ? (done ? 'Resolved margin note' : 'Margin note') : 'Reviewer note'}: ${preview}${own && feedback ? ', and notes from reviewers' : ''}` : 'Add a margin note'}
       aria-expanded={noted ? open : undefined}
       tabIndex={noted ? 0 : -1}
       onMouseDown={(e) => e.preventDefault()}

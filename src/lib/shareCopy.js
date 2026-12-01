@@ -12,6 +12,9 @@
 //   board      — Scene Board cards (and the 3- or 4-act view)
 //   production — Plan breakdowns, schedule and budget
 //
+// Notes from reviewers (block.reviewNotes, Phase 7C) are never in the list: they belong to the writer who brought them in, and a copy
+// that carries them would pass one reviewer's words to the next.
+//
 // Script elements are rebuilt from a named list of fields (BLOCK_FIELDS) too, so a field no one has
 // named never travels by accident. The cost: a field a future DraftLine adds to elements is left out
 // of shared copies until it is added to that list (Backup Project still carries it).
@@ -103,6 +106,7 @@ export function shareCounts(record) {
     || hasContent(normalizeStoryDna(r.storyDna));
   return {
     notes: (r.script || []).filter((b) => typeof b?.note === 'string' && b.note.trim()).length,
+    reviewerNotes: (r.script || []).reduce((n, b) => n + (Array.isArray(b?.reviewNotes) ? b.reviewNotes.filter((e) => e && !e.gone && typeof e.text === 'string').length : 0), 0),
     signedNotes: (r.script || []).filter((b) => typeof b?.note === 'string' && b.note.trim() && typeof b.noteBy === 'string' && b.noteBy.trim()).length,
     snapshots: (r.revisions || []).length,
     characters,

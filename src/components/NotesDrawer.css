@@ -100,3 +100,27 @@
 @media (pointer: coarse) {
   .nd-seg button, .nd-resolve, .nd-sign-row .btn, .nd-sign .nd-link { min-height: 36px; }
 }
+
+/* Notes from reviewers (Phase 7C): beside the writer's own notes, never mixed into them. */
+.nd-fb { padding: 4px 10px 22px; border-top: 1px solid var(--line-soft); }
+.nd-fb h3 { margin: 12px 6px 8px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.nd-fb ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.nd-fb-item { min-width: 0; padding: 9px 11px; border: 1px solid var(--line-soft); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--field); }
+.nd-fb-item.is-on { border-color: var(--accent); }
+.nd-fb-item.is-done { border-left-color: var(--line-soft); opacity: 0.85; }
+.nd-fb-head { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); }
+.nd-fb-head b { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+.nd-fb-line { display: block; width: 100%; margin: 3px 0 0; padding: 0; border: 0; background: none; color: var(--muted); font: 11.5px/1.4 var(--ui-font); text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nd-fb-line:hover { color: var(--text); }
+.nd-fb-line span { font-family: 'Courier Prime', 'Courier New', monospace; }
+.nd-fb-text { display: block; width: 100%; margin: 6px 0 0; padding: 0; border: 0; background: none; color: inherit; font: 13px/1.5 var(--ui-font); text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; cursor: pointer; }
+.nd-fb-text:focus-visible, .nd-fb-line:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.nd-fb-sub { margin: 4px 0 0; font-size: 11.5px; color: var(--muted); }
+.nd-fb-history { margin-top: 8px; }
+.nd-fb-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.nd-fb-actions .btn { padding: 3px 10px; font-size: 12px; }
+.nd-fb-actions .btn.is-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.nd-bring { flex: none; padding: 8px 16px; border-top: 1px solid var(--line-soft); }
+@media (pointer: coarse), (max-width: 760px) {
+  .nd-fb-actions .btn, .nd-bring .nd-link { min-height: 36px; }
+}

@@ -264,6 +264,7 @@ describe('7A: interface wiring', () => {
     assert.ok(!/note-mark|note-add|is-resolved/.test(read('components/PrintView.jsx')));
   });
   it('the status bar and menu count open notes', () => {
-    assert.match(app, /const \{ open: noteCount, resolved: resolvedNoteCount \} = useMemo\(\(\) => noteCounts\(blocks\), \[blocks\]\);/);
+    assert.match(app, /const ownNotes = useMemo\(\(\) => noteCounts\(blocks\), \[blocks\]\);/);
+    assert.match(app, /const \{ open: noteCount, resolved: resolvedNoteCount \} = useMemo\(\(\) => \{\s*const theirs = feedbackCounts\(blocks\);/);
   });
 });

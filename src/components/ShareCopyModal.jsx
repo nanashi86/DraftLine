@@ -29,7 +29,7 @@ export default function ShareCopyModal({ counts, onDownload, onClose }) {
       id: 'notes',
       title: 'Margin notes',
       has: counts.notes > 0,
-      text: `${plural(counts.notes, 'note', 'notes')}${counts.signedNotes > 0 ? '. Names you signed notes with go with them' : ''}`,
+      text: `${plural(counts.notes, 'note', 'notes')}${counts.signedNotes > 0 ? '. Names you signed notes with go with them' : ''}${counts.reviewerNotes > 0 ? '. Notes from reviewers always stay with you' : ''}`,
     },
     { id: 'snapshots', title: 'Snapshots and earlier drafts', has: counts.snapshots > 0, text: plural(counts.snapshots, 'snapshot', 'snapshots') },
     { id: 'bible', title: 'Story Bible and characters', has: counts.bible, text: bibleText },
