@@ -266,6 +266,14 @@ the page auto-fits its half) and **Board** (full-width).
 - **Act labels in the Scenes list.** Once scenes are on cards, the Scenes sidebar shows quiet **ACT 1 / ACT 2 (2A,
   2B) / ACT 3** labels where each act starts, following the 3 Acts / 4 Acts switch and every card you move. A scene
   without a card stays under the act above it; the labels never reorder or change the script.
+- **Scene commands in the Scenes list.** Each scene's **⋯** menu offers **Cut, Copy, Paste, Duplicate and Delete Scene**
+  (Ctrl/⌘+X C V D and Delete while a row is focused; the **Title Page** row pastes before Scene 1). A scene is its heading
+  and everything up to the next heading. Copies get new element ids; inside the same script they bring the margin notes'
+  current text (not their history) and the Plan breakdown, linked to the same shared elements (no new elements or budget
+  lines) and left unscheduled; into another script a copy is the script only. **Cut** is a mark: **Paste** moves the scene
+  and keeps its identity, card, breakdown and shooting day. Its card follows it into the act of the scene it now follows (as a Board drag would), when both scenes have cards, and generated card titles renumber. A copied heading is flagged `copied` in the saved script, so a Board card whose scene was deleted never relinks to a copy with the same heading text.
+  Delete leaves the card, breakdown and shooting day for Undo. Each command is one Undo step; the scene clipboard is the
+  session's own, not the system clipboard.
 
 ## Table Read
 

@@ -87,6 +87,14 @@ export function sceneNumbersOf(blocks) {
 const GENERATED = /^(\d+)\.\s+(.*)$/s;
 
 /**
+ * A heading made by Copy / Paste / Duplicate Scene carries `copied: true` (lib/sceneOps.js). It is a new
+ * scene that no card stands for, so relinking never hands it to a "Scene removed" card that merely has the
+ * same heading text (delete the original and its card must not jump to the copy). Linking by the exact id
+ * is untouched: a card made for the copy later (Import Scenes) keeps it.
+ */
+const isCopy = (h) => h.copied === true;
+
+/**
  * Renumber scene-card titles still in their generated "N. HEADING" form. A title whose
  * text no longer matches its scene's heading (you rewrote it) is left alone.
  */
@@ -117,8 +125,9 @@ export function renumberSceneCards(beats, blocks) {
  * change too, so a heading edited into a new element never leaves its card behind.
  */
 export function relinkSceneCards(beats, blocks) {
-  const headings = blocks.filter((b) => b.type === 'scene');
-  const live = new Set(headings.map((b) => b.id));
+  const all = blocks.filter((b) => b.type === 'scene');
+  const live = new Set(all.map((b) => b.id));
+  const headings = all.filter((h) => !isCopy(h)); // only these can be matched by text or position
   const stale = beats.filter((b) => b.sceneId && !live.has(b.sceneId));
   if (!stale.length) return beats;
   const claimed = new Set(beats.filter((b) => b.sceneId && live.has(b.sceneId)).map((b) => b.sceneId));
@@ -139,7 +148,7 @@ export function relinkSceneCards(beats, blocks) {
   // title no longer matches. Between the same two linked cards on the board, the stale cards and the
   // unclaimed headings between those two scenes in the script pair up in order, when there are as
   // many of each. A card whose scene was deleted outright finds nothing there and stays unlinked.
-  const index = new Map(headings.map((h, i) => [h.id, i]));
+  const index = new Map(all.map((h, i) => [h.id, i]));
   const linkOf = (b) => (fresh.has(b.id) ? fresh.get(b.id) : b.sceneId && live.has(b.sceneId) ? b.sceneId : null);
   const order = boardOrder(beats);
   let k = 0;
@@ -154,8 +163,8 @@ export function relinkSceneCards(beats, blocks) {
     const before = k > 0 ? linkOf(order[k - 1]) : null;
     const after = j < order.length ? linkOf(order[j]) : null;
     const lo = before ? index.get(before) : -1;
-    const hi = after ? index.get(after) : headings.length;
-    const open = lo < hi ? headings.slice(lo + 1, hi).filter((h) => !claimed.has(h.id)) : [];
+    const hi = after ? index.get(after) : all.length;
+    const open = lo < hi ? all.slice(lo + 1, hi).filter((h) => !claimed.has(h.id) && !isCopy(h)) : [];
     if (open.length && open.length === run.length) {
       run.forEach((card, i) => {
         claimed.add(open[i].id);
@@ -166,6 +175,36 @@ export function relinkSceneCards(beats, blocks) {
   }
   if (!fresh.size) return beats;
   return beats.map((b) => (fresh.has(b.id) ? { ...b, sceneId: fresh.get(b.id) } : b));
+}
+
+/**
+ * Scene-list Cut → Paste of a linked scene: its card follows the scene to where the script now has it, the
+ * way the Board's own rule reads it in reverse (the card goes right after the card of the scene it now
+ * follows, in that scene's act; moved to the front, right before the card of the scene it now precedes).
+ * Only where that is unambiguous: the scene has a card, and the scene next to it (the one before, or for the
+ * first scene the one after) has one too. Otherwise nothing changes, and neither do independent cards, other
+ * cards or any card's content: it is moveBeat, as a Board drag uses.
+ * Returns { beats, move } with move = { id, from: { act, index }, to: { act, index } }, or move null.
+ */
+export function placeCardForMovedScene(beats, blocks, sceneId) {
+  const mine = beats.find((b) => b.sceneId === sceneId);
+  if (!mine) return { beats, move: null };
+  const ids = blocks.filter((b) => b.type === 'scene').map((b) => b.id);
+  const k = ids.indexOf(sceneId);
+  if (k < 0) return { beats, move: null };
+  const cardOf = (sid) => (sid ? beats.find((b) => b.sceneId === sid && b.id !== mine.id) : null);
+  const prev = k > 0 ? cardOf(ids[k - 1]) : null;
+  const next = k === 0 ? cardOf(ids[1]) : null;
+  const anchor = prev || next;
+  if (!anchor) return { beats, move: null };
+  const rest = beats.filter((b) => b.id !== mine.id);
+  const column = rest.filter((b) => b.act === anchor.act);
+  const index = column.indexOf(anchor) + (prev ? 1 : 0);
+  const out = moveBeat(beats, mine.id, anchor.act, index);
+  const sig = (l) => l.map((b) => `${b.id}:${b.act}`).join(',');
+  if (sig(out) === sig(beats)) return { beats, move: null };
+  const fromIndex = byAct(beats)[mine.act].indexOf(mine);
+  return { beats: out, move: { id: mine.id, from: { act: mine.act, index: fromIndex }, to: { act: anchor.act, index } } };
 }
 
 /**

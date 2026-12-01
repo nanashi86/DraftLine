@@ -6,6 +6,15 @@ All notable changes to DraftLine are recorded here. The format follows [Keep a C
 
 ### Added
 
+- **Scene commands in the Scenes list.** Every scene has a **⋯** menu with **Cut, Copy, Paste, Duplicate and Delete Scene**
+  (with Ctrl/⌘ shortcuts that work only while a scene row has focus; the Title Page row pastes before Scene 1). Pasted
+  and duplicated scenes get new ids and, within the same script, keep the margin notes' current text and the Plan
+  breakdown (same shared elements, nothing added to the budget, not scheduled); into another script they are script
+  only. Cut only marks the scene until you paste, and the moved scene keeps its Board card, breakdown and shooting day;
+  its card follows it into the act of the scene it now follows (when both have cards). A copied scene's heading is
+  flagged so a Board card whose scene was deleted can't relink to it by heading text, even after a reload; the flag
+  is kept in backups, snapshots and Share a Copy. Right-click a row for its menu. Delete leaves its card, breakdown and day for Undo, and deleting the last scene leaves a blank
+  script. Each command is one Undo step; on touch screens the page and length stay visible beside the ⋯.
 - **Share a Copy.** File → Share a Copy… downloads an editable `.draftline` for a reader or co-writer. The script, title
   page and formatting are always included; margin notes, snapshots, the Story Bible and characters, the Scene Board and
   production planning and budget are each left out unless you tick them (all start unticked and are never remembered).

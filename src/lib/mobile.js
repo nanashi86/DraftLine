@@ -27,7 +27,7 @@ export function writeViewsFor(views, phone) {
 export const viewOnPhone = (view, phone) => (phone && view === 'split' ? 'page' : view);
 
 /**
- * Is a menu hint a keyboard shortcut (Alt+S, Ctrl+/, Ctrl+Alt+N, ⌘O, F1, "Esc exits")? Those are hidden
+ * Is a menu hint a keyboard shortcut (Alt+S, Ctrl+/, Ctrl+Alt+N, ⌘O, F1, Del, "Esc exits")? Those are hidden
  * on touch screens. Counts, file types and words (12, .fdx, Showing, The Last Ferry) are not.
  */
 export function isShortcutHint(hint) {
@@ -35,7 +35,8 @@ export function isShortcutHint(hint) {
   if (!h) return false;
   return /^(?:(?:Ctrl|Alt|Shift|Cmd|Option|[⌘⌥⇧⌃])\s*\+?\s*)+\S{1,6}$/.test(h)
     || /^F\d{1,2}$/.test(h)
-    || /^Esc\b/.test(h);
+    || /^Esc\b/.test(h)
+    || /^Del$/.test(h);
 }
 
 /**

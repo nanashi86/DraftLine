@@ -21,15 +21,20 @@ function sources(dir) {
 }
 
 describe('Right-click reaches the browser on script elements', () => {
-  it('no contextmenu listener anywhere except the margin-note button and the status stepper label', () => {
+  it('no contextmenu listener anywhere except the margin-note button, the status stepper label and the Scenes list rows', () => {
     const hits = [];
     // fileURLToPath, not .pathname: on Windows .pathname is "/C:/Users/…", which Windows reads as "C:\C:\Users\…".
     for (const f of [...sources(fileURLToPath(new URL('src', root))), fileURLToPath(new URL('index.html', root))]) {
       const text = readFileSync(f, 'utf8');
       // Forward slashes first: Windows paths come back as src\components\….
-      if (/contextmenu/i.test(text)) hits.push(f.replace(/\\/g, '/').replace(/^.*?(src\/|index\.html)/, '$1'));
+      // The keyboard's Menu key (key === 'ContextMenu') opens a Scenes row's ⋯ menu: a key, not the right-click event.
+      if (/contextmenu/i.test(text.replace(/key === 'ContextMenu'/g, ''))) hits.push(f.replace(/\\/g, '/').replace(/^.*?(src\/|index\.html)/, '$1'));
     }
-    assert.deepEqual(hits.sort(), ['src/components/Editor.jsx', 'src/components/StatusStepper.jsx']);
+    // The Scenes list rows (Navigator) open their ⋯ menu on right-click: list rows, never script elements.
+    assert.deepEqual(hits.sort(), ['src/components/Editor.jsx', 'src/components/Navigator.jsx', 'src/components/StatusStepper.jsx']);
+    const nav = readFileSync(fileURLToPath(new URL('src/components/Navigator.jsx', root)), 'utf8');
+    assert.equal((nav.match(/onContextMenu=/g) || []).length, 2, 'the Title Page row and the scene rows, nothing else');
+    assert.match(nav, /<li className="nav-row" onContextMenu=\{onRowContext\}>/);
     // In the editor, the only one is NoteMarker's: a button in the left margin, never over text.
     assert.equal((editor.match(/onContextMenu/g) || []).length, 1);
     const marker = editor.slice(editor.indexOf('function NoteMarker('), editor.indexOf('</button>', editor.indexOf('function NoteMarker(')));

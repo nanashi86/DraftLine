@@ -6,7 +6,7 @@ import Editor from './components/Editor.jsx';
 import ElementBar from './components/ElementBar.jsx';
 import CharactersDrawer from './components/CharactersDrawer.jsx';
 import Navigator from './components/Navigator.jsx';
-import { sceneActs } from './lib/sceneActs.js';
+import { actLabelFor, sceneActs } from './lib/sceneActs.js';
 import TitlePageModal from './components/TitlePageModal.jsx';
 import ExportPdfModal from './components/ExportPdfModal.jsx';
 import Select from './components/Select.jsx';
@@ -69,7 +69,13 @@ import { RestorePrompt, SnapshotPrompt, SnapshotsDrawer } from './components/Sna
 import { addRevision, changedSince, createRevision, getRevision, partsOf, removeRevision } from './lib/revisions.js';
 import { endNoteSession, hasNote, restoreNoteVersion, setNoteText, startNote } from './lib/editorialNotes.js';
 import { renameCharacter, revertRename } from './lib/renameCharacter.js';
-import { moveCardStep, relinkSceneCards } from './lib/sceneSync.js';
+import {
+  moveCardStep, placeCardForMovedScene, relinkSceneCards, renumberSceneCards, sceneNumbersOf,
+} from './lib/sceneSync.js';
+import {
+  copyBreakdown, freshCopy, insertScene, moveSceneAfter, removeScene, sceneBlocks,
+} from './lib/sceneOps.js';
+import { sceneMenuItems } from './lib/sceneMenu.js';
 import { dialogueFilter, dialogueKeyAction, dialogueStops } from './lib/dialogueFilter.js';
 import { canvasThemeInfo, nextCanvasTheme, readCanvasTheme, writeCanvasTheme } from './lib/canvasTheme.js';
 import { applyTheme, followSystemTheme, readSettings, writeSettings } from './lib/userSettings.js';
@@ -108,7 +114,7 @@ import { UNAVAILABLE as BUDGET_UNAVAILABLE, anythingToBudget, budgetCsv, budgetC
 import { newProjectMeta, rememberAuthorDefaults } from './lib/authorDefaults.js';
 import { parseFountain, toFountain } from './lib/fountain.js';
 import { parseFDX, toFDX } from './lib/fdx.js';
-import { beatsToFountain, beatsToMarkdown, sampleBeats } from './lib/beats.js';
+import { beatsToFountain, beatsToMarkdown, moveBeat, sampleBeats } from './lib/beats.js';
 import { populateBiosFromIntros } from './lib/characterIntros.js';
 import { SAMPLE_EARLIER_LABEL, SAMPLE_SCRIPT, SAMPLE_STORY_NOTES, sampleEarlierDraft } from './lib/sampleScript.js';
 import { pageTitle } from './lib/pageTitle.js';
@@ -137,6 +143,9 @@ import { requestPersistence } from './lib/storagePersist.js';
 import {
   FULL_WIDTH_PANELS_QUERY, PHONE_QUERY, TOUCH_QUERY, exclusivePanels, mediaMatches, showElementBar, viewOnPhone, writeViewsFor,
 } from './lib/mobile.js';
+
+/** ⌘ instead of Ctrl in the Scenes menu's shortcut hints. */
+const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
 // Which browser this is, for the backup tip's wording and the protected-storage request (lib/backupToast.js).
 const BROWSER_FAMILY = browserFamily(globalThis.navigator?.userAgent || '', { maxTouchPoints: globalThis.navigator?.maxTouchPoints || 0 });
@@ -1617,6 +1626,165 @@ function Workspace({ boot }) {
     });
     setBeats(r.beats);
     notify(`Moved ${r.heading} in the script · Ctrl+Z to undo`);
+  };
+
+  // ---- Scenes list ⋯ menu: Cut / Copy / Paste / Duplicate / Delete Scene (lib/sceneOps.js, sceneMenu.js) ----
+  // The scene clipboard is this session's own (no system clipboard, nothing stored):
+  //   { kind: 'copy', projectId, sceneId, heading, blocks }  a snapshot taken at Copy, pasteable again and again
+  //   { kind: 'cut',  projectId, sceneId, heading }          a mark only: nothing moves until Paste, which moves
+  //                                                          the scene as it is by then (another tab's edits included)
+  // Every command is one undo step that carries the script, the Scene Board's generated card titles and, for a
+  // same-project copy, the new scene's Plan breakdown, so Ctrl+Z / Ctrl+Shift+Z take all of it back and forth.
+  const [sceneClip, setSceneClipState] = useState(null);
+  const sceneClipRef = useRef(null);
+  const setSceneClip = (v) => {
+    sceneClipRef.current = v;
+    setSceneClipState(v);
+  };
+  /** Script (and, where given, Plan) change as one undo step, with the cards' generated titles renumbered. */
+  const commitSceneEdit = (nextBlocks, { production: nextProd = null, cardMove = null, toast }) => {
+    const s = latest.current;
+    const beforeBlocks = s.blocks;
+    let slices = null;
+    if (nextProd && nextProd !== s.production) {
+      const parts = changedParts(s.production, nextProd);
+      if (partsChanged(parts)) slices = { before: sliceOf(s.production, parts), after: sliceOf(nextProd, parts) };
+    }
+    // A moved scene's card follows it (cardMove, sceneSync.placeCardForMovedScene): put back / put again by moveBeat,
+    // so the undo is exact even if other cards were edited since.
+    const renumber = (bl, to = null) => setBeats((cur) => renumberSceneCards(to ? moveBeat(cur, cardMove.id, to.act, to.index) : cur, bl));
+    set(nextBlocks, null, {
+      undo: () => {
+        if (slices) setProduction((p) => applySlice(p, slices.before));
+        renumber(beforeBlocks, cardMove?.from);
+        notify('Undone');
+      },
+      redo: () => {
+        if (slices) setProduction((p) => applySlice(p, slices.after));
+        renumber(nextBlocks, cardMove?.to);
+        notify('Redone');
+      },
+    });
+    if (slices) setProduction((p) => applySlice(p, slices.after));
+    renumber(nextBlocks, cardMove?.to);
+    notify(toast);
+  };
+  /** After a move: the note when the scene's card sits in a different act from the scene it now follows. */
+  const actNoteFor = (sceneId, nextBlocks) => {
+    const ids = nextBlocks.filter((b) => b.type === 'scene').map((b) => b.id);
+    const list = sceneActs(ids, latest.current.beats, actMode);
+    const k = ids.indexOf(sceneId);
+    const me = list[k];
+    const prev = list[k - 1];
+    return me?.own && prev?.label && prev.label !== me.label ? ` · its card stays in ${me.label} on the Board` : '';
+  };
+  const focusSceneRow = (id) => requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelector(`.nav-item[data-scene="${id}"]`)?.focus();
+  }));
+  const runSceneCommand = (cmd, sceneId) => {
+    const s = latest.current;
+    const head = (id) => s.blocks.find((b) => b.id === id)?.text?.trim() || 'Untitled scene';
+    const num = (id, bl = s.blocks) => sceneNumbersOf(bl)[id];
+    if (cmd === 'copy') {
+      const blocks = sceneBlocks(s.blocks, sceneId);
+      if (!blocks) return;
+      setSceneClip({ kind: 'copy', projectId: s.projectId, sceneId, heading: head(sceneId), blocks });
+      notify(`Copied scene ${num(sceneId)} · Paste Scene puts it after any scene`);
+      return;
+    }
+    if (isLocked) { notifyLocked(); return; }
+    if (cmd === 'cut') {
+      const clip = sceneClipRef.current;
+      if (clip?.kind === 'cut' && clip.sceneId === sceneId && clip.projectId === s.projectId) {
+        setSceneClip(null);
+        notify('Cut cancelled');
+        return;
+      }
+      if (!sceneBlocks(s.blocks, sceneId)) return;
+      setSceneClip({ kind: 'cut', projectId: s.projectId, sceneId, heading: head(sceneId) });
+      notify(`Cut scene ${num(sceneId)} · choose Paste Scene where it should go`);
+      return;
+    }
+    if (cmd === 'duplicate') {
+      const chunk = sceneBlocks(s.blocks, sceneId);
+      if (!chunk) return;
+      const copy = freshCopy(chunk, { notes: 'current' });
+      const next = insertScene(s.blocks, copy, sceneId);
+      commitSceneEdit(next, {
+        production: copyBreakdown(s.production, sceneId, copy[0].id),
+        toast: `Duplicated as scene ${num(copy[0].id, next)} · Ctrl+Z to undo`,
+      });
+      return;
+    }
+    if (cmd === 'delete') {
+      const list = s.blocks.filter((b) => b.type === 'scene');
+      const k = list.findIndex((b) => b.id === sceneId);
+      const next = removeScene(s.blocks, sceneId);
+      if (!next) return;
+      const n = num(sceneId);
+      const clip = sceneClipRef.current;
+      if (clip?.kind === 'cut' && clip.sceneId === sceneId) setSceneClip(null);
+      commitSceneEdit(next, {
+        toast: list.length === 1
+          ? 'Deleted the only scene · a blank scene is left · Ctrl+Z to undo'
+          : `Deleted scene ${n} · its Board card, Plan breakdown and shooting day wait in case you undo · Ctrl+Z to undo`,
+      });
+      const near = list[k + 1] || list[k - 1];
+      if (near) focusSceneRow(near.id);
+      return;
+    }
+    if (cmd === 'paste') {
+      const clip = sceneClipRef.current;
+      if (!clip) return;
+      const afterId = sceneId; // null: before the first scene (the Title Page row)
+      if (afterId !== null && !s.blocks.some((b) => b.id === afterId && b.type === 'scene')) {
+        notify('That scene is no longer in the script · pick another to paste after');
+        return;
+      }
+      if (clip.kind === 'cut') {
+        if (clip.projectId !== s.projectId) { notify('A cut scene moves within its own script · copy it to use it here'); return; }
+        const source = s.blocks.find((b) => b.id === clip.sceneId && b.type === 'scene');
+        if (!source) {
+          setSceneClip(null);
+          notify('The scene you cut is no longer in the script · cut cancelled');
+          return;
+        }
+        const next = moveSceneAfter(s.blocks, clip.sceneId, afterId);
+        if (next === null) { notify('That scene is no longer in the script · pick another to paste after'); return; }
+        setSceneClip(null);
+        if (next === s.blocks) { notify(`Scene ${num(clip.sceneId)} is already there`); return; }
+        // The card follows the scene when that is unambiguous; otherwise it stays, and the toast says so.
+        const placed = placeCardForMovedScene(s.beats, next, clip.sceneId);
+        const act = placed.move ? actLabelFor(placed.move.to.act, actMode) : null;
+        const note = placed.move
+          ? (placed.move.from.act !== placed.move.to.act ? ` · its card moved to ${act} on the Board` : '')
+          : actNoteFor(clip.sceneId, next);
+        commitSceneEdit(next, {
+          cardMove: placed.move,
+          toast: `Moved scene ${num(clip.sceneId)} to scene ${num(clip.sceneId, next)}${note} · Ctrl+Z to undo`,
+        });
+        focusSceneRow(clip.sceneId);
+        return;
+      }
+      const same = clip.projectId === s.projectId;
+      const copy = freshCopy(clip.blocks, { notes: same ? 'current' : 'none' });
+      const next = insertScene(s.blocks, copy, afterId);
+      if (!next) return;
+      commitSceneEdit(next, {
+        production: same ? copyBreakdown(s.production, clip.sceneId, copy[0].id) : null,
+        toast: `Pasted as scene ${num(copy[0].id, next)}${same ? '' : ' · script only'} · Ctrl+Z to undo`,
+      });
+      focusSceneRow(copy[0].id);
+    }
+  };
+  const sceneMenuFor = (sceneId) => {
+    const s = latest.current;
+    const scene = sceneId === null ? null : { id: sceneId };
+    if (sceneId === null && (!sceneClipRef.current || isLocked)) return []; // the Title Page row only ever offers Paste
+    return sceneMenuItems({
+      scene, clipboard: sceneClipRef.current, projectId: s.projectId, editable: !isLocked, mac: IS_MAC,
+      run: (cmd) => runSceneCommand(cmd, sceneId),
+    });
   };
 
   // ---- Rename a character everywhere (one undo step) ----
@@ -3590,6 +3758,8 @@ function Workspace({ boot }) {
           onClose={() => setNavOpen(false)}
           coverVisible={coverVisible}
           onShowCover={showCover}
+          menuFor={sceneMenuFor}
+          cutId={sceneClip?.kind === 'cut' && sceneClip.projectId === projectId ? sceneClip.sceneId : null}
         />
 
         {tableRead && (

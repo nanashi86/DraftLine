@@ -46,7 +46,8 @@ const NOTE_FIELDS = ['note', 'noteAt', 'noteLog'];
 // Every field a script element has today: its identity, text and formatting (`underline` is the older
 // form of marks.u), the dual-dialogue flag, and the margin note with its history. Anything else on an
 // element, such as a field a newer DraftLine adds, stays behind until it is named here on purpose.
-const BLOCK_FIELDS = ['id', 'type', 'text', 'marks', 'underline', 'dual'];
+// `copied` is a content-free flag (lib/sceneOps.js): a Scene Board card in the shared copy must not relink to it.
+const BLOCK_FIELDS = ['id', 'type', 'text', 'marks', 'underline', 'dual', 'copied'];
 
 /** Script elements, rebuilt from the fields above; margin notes (and their history) only if `notes`. */
 function blocksFor(blocks, notes) {

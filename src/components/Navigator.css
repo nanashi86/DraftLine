@@ -118,3 +118,37 @@
 }
 .nav-act:first-child,
 .nav-cover-row + .nav-act { border-top: 0; margin-top: 0; }
+
+/* ---------- Scene commands: the ⋯ on a row (lib/sceneMenu.js) ---------- */
+.nav-row { position: relative; }
+.nav-row > .menu { position: absolute; top: 6px; right: 4px; }
+.nav-more {
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  padding: 0 0 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: 700 18px/1 var(--ui-font);
+  cursor: pointer;
+  opacity: 0;
+}
+.nav-more:hover, .nav-more.is-on-subtle { background: var(--chip); color: var(--text); }
+.nav-more:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* Pointer devices: the ⋯ takes the page / length corner while the row is hovered or in use. */
+.nav-row:hover .nav-more, .nav-row:focus-within .nav-more, .nav-more.is-on-subtle { opacity: 1; }
+@media (hover: hover) {
+  .nav-row:hover .nav-meta, .nav-row:focus-within .nav-meta, .nav-row:has(.is-on-subtle) .nav-meta { visibility: hidden; }
+}
+/* Touch has no hover: the ⋯ is always there, in a column of its own, so the page and the length stay visible. */
+@media (hover: none) {
+  .nav-row { display: grid; grid-template-columns: minmax(0, 1fr) 36px; align-items: start; }
+  .nav-row > .menu { position: static; display: flex; justify-content: center; padding-top: 4px; }
+  .nav-more { opacity: 1; width: 34px; height: 34px; }
+  .nav-item { padding-right: 2px; }
+}
+/* A scene waiting to be moved (Cut): dimmed, dashed, until it is pasted or the cut is dropped. */
+.nav-item.is-cut { opacity: 0.55; outline: 1px dashed var(--muted); outline-offset: -1px; }
+.nav-cutnote { font-style: italic; }

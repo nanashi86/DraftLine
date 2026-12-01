@@ -69,7 +69,7 @@ describe('one full-width panel at a time (phones)', () => {
 
 describe('keyboard-shortcut hints', () => {
   it('shortcuts are recognised', () => {
-    for (const h of ['Alt+S', 'Ctrl+/', 'Ctrl+,', 'Ctrl+Alt+N', 'Ctrl+O', 'Alt+1', 'Alt+D', '⌘O', '⌘⇧Z', 'F1', 'Esc exits']) assert.ok(isShortcutHint(h), h);
+    for (const h of ['Alt+S', 'Ctrl+/', 'Ctrl+,', 'Ctrl+Alt+N', 'Ctrl+O', 'Alt+1', 'Alt+D', '⌘O', '⌘⇧Z', 'F1', 'Esc exits', 'Del', '⌘⌫']) assert.ok(isShortcutHint(h), h);
   });
   it('counts, file types and words are not', () => {
     for (const h of ['12', '0', 'Clean', 'Plan', 'Showing', '.fdx', '.fountain', 'Word · Docs · PDF', 'The Last Ferry', 'locked', 'only script', '', null, undefined, 'Deep roast & cinematic']) {

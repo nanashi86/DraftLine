@@ -109,10 +109,11 @@ describe('Scenes sidebar: act labels from the Scene Board', () => {
     const nav = read('src/components/Navigator.jsx');
     const css = read('src/components/Navigator.css');
     assert.ok(nav.indexOf('nav-cover-row') < nav.indexOf('nav-act'), 'Title Page above ACT 1');
+    // Phase 6 adds one control to a row (the ⋯ scene menu, lib/sceneMenu.js); the act labels stay labels.
     assert.match(nav, /<li className="nav-act">\{headers\.get\(s\.id\)\.toUpperCase\(\)\}<\/li>/);
     assert.match(nav, /onClick=\{\(\) => onJump\(s\.id\)\}/);
     assert.match(nav, /<span className="nav-num">\{s\.number\}<\/span>/);
-    const rule = css.slice(css.indexOf('.nav-act {'));
+    const rule = css.slice(css.indexOf('.nav-act {'), css.indexOf('}', css.indexOf('.nav-act {')));
     assert.match(rule, /border-top: 1px dashed var\(--line-soft\)/);
     assert.match(rule, /border-bottom: 1px dashed var\(--line-soft\)/);
     assert.doesNotMatch(rule, /background|cursor: pointer|border-radius/);
