@@ -1,4 +1,4 @@
-import{i as e,t}from"./react-DgawKyfb.js";import{i as n,n as r,r as i}from"./beats-1mV91qqx.js";import{$ as a,$t as o,An as s,Ht as c,Jt as l,L as u,On as d,Pn as f,Qt as p,S as m,Ut as h,Yt as g,Zt as _,_n as ee,b as te,cn as ne,dn as re,en as ie,et as ae,f as oe,fn as v,in as y,jn as b,kn as x,ln as S,m as C,n as w,p as se,pn as T,qt as E,r as D,tn as O,un as k,z as A}from"./index-CxFstAP5.js";/* empty css                  */var j=e(),M=`# DraftLine User Guide
+import{i as e,t}from"./react-DgawKyfb.js";import{i as n,n as r,r as i}from"./beats-1mV91qqx.js";import{$ as a,$t as o,An as s,Ht as c,Jt as l,L as u,On as d,Pn as f,Qt as p,S as m,Ut as h,Yt as g,Zt as _,_n as ee,b as te,cn as ne,dn as re,en as ie,et as ae,f as oe,fn as v,in as y,jn as b,kn as x,ln as S,m as C,n as w,p as se,pn as T,qt as E,r as D,tn as O,un as k,z as A}from"./index-BFoH40D0.js";/* empty css                  */var j=e(),M=`# DraftLine User Guide
 
 DraftLine is a distraction-free screenwriting app that runs in your browser. It writes in Courier Prime at 12 pt with standard screenplay margins, saves as you type, and works offline. This guide covers everything from your first scene heading to the final PDF.
 
@@ -176,6 +176,10 @@ Select text and press {{key:Ctrl+B}} (bold), {{key:Ctrl+I}} (italic), {{key:Ctrl
 ### Margin notes
 
 {{key:Alt+N}} opens a private margin note for the current line. Selected words are quoted into the note. Notes open in the Notes drawer (**⋮ → Margin Notes**). They're never printed and aren't in PDF or Fountain files; a Final Draft export includes them only if you tick **Include margin notes**. **Backup Project** keeps them, since it's the whole project.
+
+**Resolve** a note when you've dealt with it. It stays in the script with its text and history, and moves from **Open** to **Resolved**; its margin marker turns from yellow to a dashed outline. The **Open · 3 / Resolved · 2** switch at the top of the drawer appears once you have resolved a note, and ‹ › step through whichever list is showing. Open a resolved note and press **Reopen** to bring it back. Editing a resolved note doesn't reopen it, **Delete note** is still there for removing one for good, and each Resolve or Reopen is one Undo step. The counts are notes, one per annotated line. The status bar and ⋮ menu count open notes.
+
+At the foot of the drawer, **Sign my notes…** lets you add a name or initials (optional). It's kept on this device only, put on notes you start from then on, and shown beside them; existing notes aren't changed. A signed note keeps its name if you share it: **Share a Copy** says so when your notes carry names.
 
 ### Table Read
 
@@ -503,7 +507,7 @@ Both come from **File ▾ → Export Planning & Production**, in Write or Plan, 
 
 ### Final Draft (.fdx)
 
-**File → Final Draft** opens **Export Final Draft** before the file downloads. **Include margin notes (as Final Draft Script Notes)** puts each margin note on its line as a Final Draft Script Note, so a Final Draft user sees it in their Notes. It's off by default, because margin notes are your private notes: leave it unchecked when the script goes to readers, contests or productions. The choice is saved with the script. Opening an .fdx brings its Script Notes in as margin notes.
+**File → Final Draft** opens **Export Final Draft** before the file downloads. **Include margin notes (as Final Draft Script Notes)** puts each margin note on its line as a Final Draft Script Note, so a Final Draft user sees it in their Notes. It's off by default, because margin notes are your private notes: leave it unchecked when the script goes to readers, contests or productions. Only open notes are exported; resolved notes always stay out (Backup Project and snapshots still keep them). The choice is saved with the script. Opening an .fdx brings its Script Notes in as margin notes.
 
 **What doesn't carry over to Final Draft:**
 
