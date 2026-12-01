@@ -48,6 +48,7 @@ const UserGuideModal = lazy(() => import('./components/UserGuideModal.jsx'));
 const ExportBibleModal = lazy(() => import('./components/ExportBibleModal.jsx'));
 const ExportBudgetModal = lazy(() => import('./components/ExportBudgetModal.jsx'));
 const SnapshotCompare = lazy(() => import('./components/SnapshotCompare.jsx'));
+const CompareWithModal = lazy(() => import('./components/CompareWithModal.jsx'));
 // The Scene Board (Board / Split views) loads the first time it's shown.
 const BeatBoard = lazy(() => import('./components/BeatBoard.jsx'));
 // The Plan workspace (Breakdowns · Stripboard) loads the first time you switch to it.
@@ -69,6 +70,7 @@ import { RestorePrompt, SnapshotPrompt, SnapshotsDrawer } from './components/Sna
 import { addRevision, changedSince, createRevision, getRevision, partsOf, removeRevision } from './lib/revisions.js';
 import { adjacentNote, endNoteSession, hasNote, noteCounts, reopenNote, resolveNote, restoreNoteVersion, setNoteText, startNote } from './lib/editorialNotes.js';
 import { readSignature, saveSignature } from './lib/noteSignature.js';
+import { cleanReceived, sortForCompare } from './lib/relatedScripts.js';
 import { renameCharacter, revertRename } from './lib/renameCharacter.js';
 import {
   moveCardStep, placeCardForMovedScene, relinkSceneCards, renumberSceneCards, sceneNumbersOf,
@@ -400,6 +402,8 @@ function Workspace({ boot }) {
   const [snapshotPrompt, setSnapshotPrompt] = useState(false);
   const [restoreId, setRestoreId] = useState(null); // the snapshot waiting on "Restore?"
   const [compareId, setCompareId] = useState(null); // the snapshot open in Compare (read-only)
+  const [compareWithOpen, setCompareWithOpen] = useState(false); // File → Compare with… (the chooser)
+  const [compareOther, setCompareOther] = useState(null); // another script or file open in Compare: { title, kind, script, fileName? } (read-only, never stored)
   const [noteId, setNoteId] = useState(null); // the element whose margin note the Notes drawer shows
   const noteSession = useRef(null); // { id, start } — the note's text when this editing stretch began
   const [noteSig, setNoteSig] = useState(readSignature); // optional name on notes I write (this device only)
@@ -1256,6 +1260,8 @@ function Workspace({ boot }) {
     setNoteId(null);
     setRestoreId(null);
     setCompareId(null);
+    setCompareWithOpen(false);
+    setCompareOther(null);
     setFind((f) => ({ ...f, open: false, query: '' }));
     setTableRead(null); // another script: reading stops (the player unmounts and silences the speech)
     setReadingId(null);
@@ -1931,6 +1937,15 @@ function Workspace({ boot }) {
     showExportToast(name);
   };
 
+  // ---- Compare with… (File menu): another script in the library, a snapshot, or a .draftline file, read-only ----
+  // The library is read from storage (never changed), the open script only supplies its blocks, and a
+  // chosen file is parsed in memory and dropped when the window closes: nothing is added to Projects.
+  const loadCompareChoices = useCallback(async () => {
+    const s = latest.current;
+    const library = await projects.getAllProjects();
+    return sortForCompare(s.blocks, s.projectId, library);
+  }, []);
+
   // ---- Snapshots (Revisions): labelled checkpoints of the whole project, kept with it ----
   const takeSnapshot = useCallback((label) => {
     const s = latest.current;
@@ -2068,7 +2083,16 @@ function Workspace({ boot }) {
       return err.message;
     }
     await flushSave();
-    const { record, newId } = await projects.restoreProject(parsed.record);
+    // A file made by Share a Copy opens as a project that knows it is one (Projects shows a quiet label).
+    // The label is worked out from the file's own `sharedFrom` (or a backup of such a copy), never trusted
+    // as written, and dropped if it isn't a plain date and app name.
+    const received = cleanReceived(parsed.sharedFrom) || cleanReceived(parsed.record.receivedCopy);
+    const incoming = { ...parsed.record };
+    delete incoming.receivedCopy;
+    if (received) incoming.receivedCopy = received;
+    // Does it look like another script already in your library? Worked out before the copy is added.
+    const library = received ? await projects.getAllProjects().catch(() => []) : [];
+    const { record, newId } = await projects.restoreProject(incoming);
     applyProject(record);
     folderSync.writeProject(record, latest.current.fileOptions);
     if (parsed.actMode) setActMode(parsed.actMode);
@@ -2080,6 +2104,22 @@ function Workspace({ boot }) {
     setImportSeed(null);
     setDrawerOpen(false);
     const title = record.title?.trim() || 'Untitled';
+    if (received) {
+      const { related } = sortForCompare(record.script, record.id, library);
+      const best = related[0];
+      if (best) {
+        const name = best.title?.trim() || 'Untitled';
+        notify(
+          <span className="toast-line">
+            <span>Opened “{title}” as a new script. This shared copy may be related to your existing project, ‘{name}.’</span>
+            <button type="button" className="toast-btn" onClick={() => { setToast(null); setCompareWithOpen(false); setCompareOther({ title: name, kind: 'script', script: best.script }); }}>Compare…</button>
+            <button type="button" className="toast-btn is-quiet" onClick={() => setToast(null)}>Dismiss</button>
+          </span>,
+          12000,
+        );
+        return true;
+      }
+    }
     notify(newId
       ? `Restored “${title}” from ${fileName} · added beside the existing copy`
       : `Restored “${title}” from ${fileName}`);
@@ -3133,6 +3173,7 @@ function Workspace({ boot }) {
     onBackup: backupProject,
     onShare: openShare,
     onSnapshots: () => setDock((d) => openDock(d, 'snapshots')),
+    onCompareWith: () => setCompareWithOpen(true),
     snapshotCount: revisions.length,
   });
   // Ctrl+O and Ctrl+Alt+N (the global shortcuts below) run the same New / Open as the menu.
@@ -4312,6 +4353,27 @@ function Workspace({ boot }) {
               revision={getRevision(allSnapshots, compareId)}
               current={blocks}
               onClose={() => setCompareId(null)}
+            />
+          </Suspense>
+        )}
+        {compareWithOpen && (
+          <Suspense fallback={null}>
+            <CompareWithModal
+              loadChoices={loadCompareChoices}
+              onClose={() => setCompareWithOpen(false)}
+              onScript={(p) => { setCompareWithOpen(false); setCompareOther({ title: p.title?.trim() || 'Untitled', kind: 'script', script: p.script }); }}
+              onFile={(f) => { setCompareWithOpen(false); setCompareOther({ title: f.title, kind: 'file', fileName: f.fileName, script: f.script }); }}
+              onSnapshots={() => { setCompareWithOpen(false); setDock((d) => openDock(d, 'snapshots')); }}
+            />
+          </Suspense>
+        )}
+        {compareOther && (
+          <Suspense fallback={null}>
+            <SnapshotCompare
+              key={`${compareOther.kind}:${compareOther.title}`}
+              other={compareOther}
+              current={blocks}
+              onClose={() => setCompareOther(null)}
             />
           </Suspense>
         )}

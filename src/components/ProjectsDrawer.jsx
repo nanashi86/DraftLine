@@ -3,6 +3,7 @@ import { Lock, LockOpen } from 'lucide-react';
 import Menu from './Menu.jsx';
 import { relativeTime } from '../lib/projectStorage.js';
 import { projectsClickCloses } from '../lib/projectsDismiss.js';
+import { sharedDate } from '../lib/relatedScripts.js';
 import './ProjectsDrawer.css';
 
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
@@ -307,6 +308,9 @@ export default function ProjectsDrawer({
                       {isActive && live?.dirty ? 'Saving…' : `Last edited ${relativeTime(p.updatedAt, now)}`}
                     </span>
                   </div>
+                  {p.receivedCopy?.at && (
+                    <div className="pd-shared" title="This script was opened from a copy someone shared with you (File → Share a Copy)">Shared copy · {sharedDate(p.receivedCopy.at)}</div>
+                  )}
                 </div>
               </li>
             );

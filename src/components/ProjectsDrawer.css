@@ -187,3 +187,15 @@
 
 .pd-badge.is-folder { background: color-mix(in srgb, var(--ok) 22%, transparent); color: var(--ok-ink); }
 .pd-badge.is-missing { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn-ink); }
+
+/* Opened from a shared copy (Share a Copy): a quiet label, nothing more. */
+.pd-shared {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--field);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}

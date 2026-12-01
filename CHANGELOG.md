@@ -6,6 +6,12 @@ All notable changes to DraftLine are recorded here. The format follows [Keep a C
 
 ### Added
 
+- **Shared copies and Compare with….** A file made by Share a Copy now opens as a project marked **Shared copy · date** in
+  Projects, and when it looks like a script you already have, one notice says it **may be related** to it (with
+  **Compare…**). Nothing is stored in what you share, and DraftLine never says two scripts are the same. **File → Compare
+  with…** compares your script, read-only, with another script in Projects, a snapshot or a `.draftline` file; scripts
+  that look related come first as **Possibly related**, and a chosen file is compared without being added to your
+  library. It uses the same Compare window as snapshots, plus **Swap sides**.
 - **Resolve and reopen margin notes.** A note can be marked **Resolved** instead of deleted: it keeps its text and
   history and moves to a **Resolved** list (an **Open / Resolved** switch in the Margin Notes drawer appears once you
   have one, and ‹ › follow the list you are on); its margin marker becomes a dashed outline, and **Reopen** puts it back.
@@ -84,6 +90,8 @@ All notable changes to DraftLine are recorded here. The format follows [Keep a C
   unchanged.
 
 ### Fixed
+
+- On a short phone the status bar covered the bottom of the File menu, so its last item couldn't be tapped; the menu now ends above it.
 
 - **Find no longer covers the top bar's menus.** With Find open, the lower items of the ⋮ and File menus sat under
   the Find card and couldn't be clicked. The card now stays under the toolbar and its menus.

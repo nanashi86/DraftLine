@@ -36,6 +36,7 @@ import { normalizeStoryNotes, validCharacters } from './bible.js';
 import { validBeats } from './beats.js';
 import { validBlocks } from './projectStorage.js';
 import { validRevisions } from './revisions.js';
+import { cleanReceived } from './relatedScripts.js';
 
 export const BACKUP_FORMAT = 'draftline-backup';
 export const BACKUP_VERSION = 1;
@@ -73,7 +74,8 @@ export function serializeBackup(record, options) {
 }
 
 /**
- * Read a .draftline file. Returns { record, actMode, dictionary, exportedAt, app } or throws an
+ * Read a .draftline file. Returns { record, actMode, dictionary, exportedAt, app, sharedFrom } (sharedFrom is
+ * { at, app } for a file made by Share a Copy, else null) or throws an
  * Error whose message can be shown to the writer. The record is returned exactly as stored —
  * nothing is dropped or rewritten — after checking that each part is something DraftLine reads.
  */
@@ -102,7 +104,7 @@ export function parseBackup(text) {
   normalizeProduction(record.production); // Plan breakdowns: none in older backups, which is fine
   const actMode = data.board?.actMode === 3 || data.board?.actMode === 4 ? data.board.actMode : null;
   const dictionary = data.dictionary && typeof data.dictionary === 'object' && !Array.isArray(data.dictionary) ? data.dictionary : {};
-  return { record, actMode, dictionary, exportedAt: data.exportedAt || null, app: data.app || null };
+  return { record, actMode, dictionary, exportedAt: data.exportedAt || null, app: data.app || null, sharedFrom: cleanReceived(data.sharedFrom) };
 }
 
 /** Your library's dictionary wording plus any terms only the backup has wording for. */

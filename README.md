@@ -568,6 +568,11 @@ end with a similar line at most every 30 days. Both are throttled and muted per 
   formatting plus only the parts ticked in its dialog (margin notes, snapshots, Story Bible and characters, Scene Board,
   production planning and budget; all off to begin with, never remembered). Snapshots that go carry only the ticked parts.
   The copy gets a new project id and a `sharedFrom` date, so opening it never replaces the original. `lib/shareCopy.js`.
+- **Shared copies and Compare with…** — a file made by Share a Copy opens marked **Shared copy · date** in Projects, with one notice
+  if it *may be related* to a script you already have (matched locally by the lines they share; never stated as fact, and
+  nothing about it is stored in what you share). **File ▾ → Compare with…** compares the open script, read-only, with
+  another script, a snapshot or a `.draftline` file read in memory (never added to your library); related scripts are
+  listed first as **Possibly related**. Same Compare window as snapshots, plus **Swap sides**.
 - **Theme** (**⋮ → Settings…**): **System Default**, the default, follows your device's light or dark setting and
   switches with it; **Espresso Noir** (deep roast and cinematic) and **Editorial Light** (warm linen) stay put once
   picked. Remembered in this browser, and the website's Welcome, Features, Compare and Philosophy pages use the same choice.
@@ -693,6 +698,7 @@ src/
   lib/pdf/                 File → PDF (compiled): layout (scriptPdf.js), PDF writer, TrueType reader, worker
   lib/findReplace.js       Find & Replace: matches, replace one / all (formatting kept)
   lib/reports.js           Plan → Reports: scenes, characters, locations, script; CSV
+  lib/relatedScripts.js    Shared-copy label and "Possibly related" matching (Compare with…)
   lib/scriptDiff.js        Snapshot Compare: Myers diff by element and word (+ scriptDiff.worker.js, scriptDiffAsync.js)
   lib/storyDna.js          Story DNA blueprint model
   lib/structureDictionary.js  the 11 structure terms (starter wording) and your overrides

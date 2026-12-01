@@ -213,7 +213,8 @@ describe('Compare lives in its own modal, off the writing canvas', () => {
     assert.match(modal, /aria-pressed=\{mode === 'unified'\}[^\n]*>Inline</);
     assert.match(modal, /aria-pressed=\{mode === 'split'\}[^\n]*>Side by Side</);
     assert.doesNotMatch(modal, /onRestore|set\(|setBeats|projects\.|folderSync|writeProject/, 'nothing that writes');
-    assert.match(modal, /diffScriptsAsync\(revision\.script, draft, \{ signal: ctrl\.signal \}\)/, 'off the main thread, cancelled on close');
+    assert.match(modal, /diffScriptsAsync\(swapped \? draft : before, swapped \? before : draft, \{ signal: ctrl\.signal \}\)/, 'off the main thread, cancelled on close');
+    assert.match(modal, /const before = other \? other\.script : revision\.script;/, 'a snapshot still compares its own script');
   });
   it('the app mounts it only while comparing, and closes it on switching scripts', () => {
     assert.match(app, /\{compareId && getRevision\(allSnapshots, compareId\) && \(\s*<Suspense fallback=\{null\}>\s*<SnapshotCompare/);

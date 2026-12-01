@@ -120,3 +120,7 @@
 /* Which scenes the comparison touched: one quiet line under the counts (scriptDiff.js changedScenes). */
 .df-scenes { margin: 0; padding: 6px 18px 8px; font-size: 12.5px; color: var(--muted); border-bottom: 1px solid var(--line-soft); }
 .df-scenes-label { color: var(--text); font-weight: 600; }
+
+/* Compare with… (another script or file): Swap sides, beside the view switch. */
+.df-swap { padding: 5px 12px; font-size: 12.5px; }
+.df-swap[aria-pressed="true"] { background: var(--field); }

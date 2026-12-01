@@ -84,11 +84,11 @@ describe('toolbar: File ▾ holds Print; panels stay visible on laptops', () => 
       '# Export Script', 'PDF {.pdf}', 'Final Draft {.fdx}', 'Fountain {.fountain}', 'Print Script… [Ctrl+P]', '---',
       '# Export Planning & Production', 'Story Bible {.pdf}', 'Scene Breakdown {.csv}', 'Budget Report {.pdf}', 'Budget Spreadsheet {.csv}', 'Spreadsheet Outline {.csv}', 'Markdown Outline {.md}',
       'Fountain Outline {.fountain}', '---',
-      '# Backup & Sharing', 'Backup Project {.draftline}', 'Share a Copy… {.draftline}', 'View Snapshots [2]',
+      '# Backup & Sharing', 'Backup Project {.draftline}', 'Share a Copy… {.draftline}', 'View Snapshots [2]', 'Compare with…',
     ]);
     items.filter((i) => i.onSelect).forEach((i) => i.onSelect());
     assert.deepEqual(calls, ['onProjects', 'onNew', 'onOpen', 'onImport', 'onSample', 'onTitlePage', 'onCompiledPdf', 'onFdx', 'onFountain', 'onPrint', 'onBible', 'onBreakdownCsv', 'onBudgetPdf', 'onBudgetCsv', 'onOutlineCsv', 'onOutlineMd',
-      'onOutlineFountain', 'onBackup', 'onShare', 'onSnapshots']);
+      'onOutlineFountain', 'onBackup', 'onShare', 'onSnapshots', 'onCompareWith']);
     assert.match(app, /onPrint: printScript,/);
     assert.match(app, /onProjects: \(\) => setDrawerOpen\(true\),/, 'Projects… opens the same panel as the ▾');
     assert.equal(fileMenuItems({})[0].heading, 'Script', 'no Projects… without a handler');

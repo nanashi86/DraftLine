@@ -110,7 +110,7 @@ describe('phone menus and touch targets (App.css)', () => {
   });
   it('File ▾ on a phone: inside the window, 8px from each edge, scrolling when taller', () => {
     assert.match(tail, /\.bar \.file-menu \.menu-pop \{\s*position: fixed;\s*top: calc\(var\(--bar-h\) \+ 6px\);\s*left: 8px;\s*right: 8px;\s*min-width: 0;/);
-    assert.match(tail, /\.bar \.menu-pop \{[^}]*max-height: calc\(100dvh - var\(--bar-h\) - 14px\);[^}]*overflow-y: auto;/);
+    assert.match(tail, /\.bar \.menu-pop \{[^}]*max-height: calc\(100dvh - var\(--bar-h\) - var\(--status-h\) - 14px\);[^}]*overflow-y: auto;/);
   });
   it('bar buttons get a 44px-tall invisible tap area; menu items and segment neighbours never overlap', () => {
     assert.match(tail, /\.bar button:not\(\.menu-item\)::before \{[^}]*height: max\(100%, 44px\);/);
