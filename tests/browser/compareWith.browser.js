@@ -233,7 +233,7 @@ describe('File → Compare with…', () => {
     await dlg.locator('.cw-choice').first().waitFor();
     const input = dlg.locator('input[type=file]');
     await input.setInputFiles(files.notDraftline);
-    assert.match(await dlg.locator('.cw-error').innerText(), /Choose a \.draftline file/);
+    assert.match(await dlg.locator('.cw-error').innerText(), /Choose a DraftLine project file/);
     await input.setInputFiles(files.damaged);
     assert.match(await dlg.locator('.cw-error').innerText(), /damaged/);
     assert.equal(await chooser(page).count(), 1, 'a bad file leaves the chooser open');

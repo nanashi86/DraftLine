@@ -41,9 +41,48 @@ import { cleanReceived } from './relatedScripts.js';
 export const BACKUP_FORMAT = 'draftline-backup';
 export const BACKUP_VERSION = 1;
 export const BACKUP_EXT = '.draftline';
-export const BACKUP_MIME = 'application/json;charset=utf-8';
+// Served as an opaque binary type on purpose: with application/json some Android and iOS download paths rename the
+// file (".draftline.json") or hand it on as plain text. The content is still JSON; recognition does not depend on this.
+export const BACKUP_MIME = 'application/octet-stream';
 
 export const isBackupFile = (name) => /\.draftline$/i.test(name || '');
+
+const BACKUP_MARKER = new RegExp(`"format"\\s*:\\s*"${BACKUP_FORMAT}"`);
+
+/**
+ * Is this text a DraftLine project file, whatever it was called? Phones and share sheets rename downloads
+ * ("Harbor-Light.draftline.json", ".txt", no extension), so the name can't be trusted but the content can: a
+ * backup is a JSON object that says `"format": "draftline-backup"`. A file that is valid JSON with that format,
+ * or is clearly one that was cut off or damaged (starts with "{" and carries the marker near the top), is ours:
+ * it is then given to parseBackup, which does all the real validation and reports damage. Screenplay text,
+ * Fountain and other JSON are not recognised here. This never accepts anything: it only decides who reads it.
+ */
+export function looksLikeBackup(text) {
+  const t = String(text ?? '').replace(/^\uFEFF/, '').trimStart();
+  if (t[0] !== '{') return false;
+  if (BACKUP_MARKER.test(t.slice(0, 4096))) return true;
+  try {
+    return JSON.parse(t)?.format === BACKUP_FORMAT;
+  } catch {
+    return false;
+  }
+}
+
+/** JSON that is not one of ours (a `.json` file, or text that parses as a JSON object): not a script either. */
+export function isOtherJson(name, text) {
+  if (/\.json$/i.test(name || '')) return true;
+  try {
+    const v = JSON.parse(String(text ?? '').replace(/^\uFEFF/, ''));
+    return !!v && typeof v === 'object';
+  } catch {
+    return false;
+  }
+}
+
+export const NOT_A_BACKUP = 'That JSON file isn’t a DraftLine project file, so it wasn’t opened.';
+
+/** File-picker `accept` for places that can open a project file: the extension plus the types phones label it with. */
+export const BACKUP_ACCEPT = '.draftline,.json,application/json,application/octet-stream';
 
 /** A safe file name: "What Happened to Haiti?" → "What-Happened-to-Haiti.draftline". */
 export function backupFileName(title) {

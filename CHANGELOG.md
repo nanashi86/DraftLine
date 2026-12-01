@@ -4,6 +4,15 @@ All notable changes to DraftLine are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Fixed
+
+- **Project files renamed by a phone now open as projects.** Android and iOS can rename a downloaded Backup Project or
+  Share a Copy file (to `.draftline.json`, `.txt` or no extension), which made DraftLine read its JSON as screenplay
+  text. A DraftLine project file is now recognised by what is inside, in Open, Import, Compare with… and Bring in Notes…,
+  and goes through the same validation as before; a damaged or too-new file reports an error instead of being imported
+  as a script, and other JSON files are refused. Downloads are now served as an opaque file type to discourage renaming
+  (they keep the `.draftline` name), and the file pickers also accept `.json` files.
+
 ### Added
 
 - **Bring in Notes….** File → Bring in Notes… brings a reviewer's margin notes back from the copy they returned (a script in

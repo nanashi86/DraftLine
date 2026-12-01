@@ -4,12 +4,13 @@ import { parseTextScript } from '../lib/textScriptParser.js';
 import { docxToScriptText, readAsArrayBuffer } from '../lib/docxImport.js';
 import { parseFDX } from '../lib/fdx.js';
 import { toFountain } from '../lib/fountain.js';
+import { BACKUP_ACCEPT, NOT_A_BACKUP, isOtherJson, looksLikeBackup } from '../lib/backup.js';
 import { Lock } from 'lucide-react';
 import './ImportModal.css';
 
 const PREVIEW_LIMIT = 400;
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-const ACCEPT = '.docx,.fdx,.fountain,.txt,.draftline,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const ACCEPT = `.docx,.fdx,.fountain,.txt,${BACKUP_ACCEPT},application/vnd.openxmlformats-officedocument.wordprocessingml.document`;
 
 const LAYOUT_NOTES = {
   compact: 'One paragraph per line (Google Docs / Word paste)',
@@ -57,11 +58,14 @@ export default function ImportModal({
   const readFile = async (file) => {
     if (!file) return;
     // A .draftline backup isn't parsed as text: it restores the whole project as it was.
-    if (/\.draftline$/i.test(file.name)) {
+    const restore = async (raw) => {
       setError('');
       setFileName(file.name);
-      const result = await onBackup?.(await file.text(), file.name);
+      const result = await onBackup?.(raw, file.name);
       if (result !== true) setError(typeof result === 'string' ? result : 'That .draftline file couldn’t be restored.');
+    };
+    if (/\.draftline$/i.test(file.name)) {
+      await restore(await file.text());
       return;
     }
     // Word: the paragraphs' text (mammoth, loaded now), then the same element detection as pasted text.
@@ -98,8 +102,20 @@ export default function ImportModal({
         : 'PDFs can’t be read directly. Open it, select all, and paste the script here — then turn on Join wrapped lines if lines are broken.');
       return;
     }
+    // Any other file is text, unless what is inside is a DraftLine project file that a phone renamed (".draftline.json",
+    // ".txt"): that restores like a .draftline file, and damage is reported, never imported as a script.
+    const raw = await file.text();
+    if (looksLikeBackup(raw)) {
+      await restore(raw);
+      return;
+    }
+    if (isOtherJson(file.name, raw)) {
+      setFileName('');
+      setError(NOT_A_BACKUP);
+      return;
+    }
     setError('');
-    setText(await file.text());
+    setText(raw);
     setFileName(file.name);
   };
 

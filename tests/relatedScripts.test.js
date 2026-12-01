@@ -143,7 +143,7 @@ describe('Phase 7B wiring: read-only, nothing added to the library', () => {
     for (const src of [modal, compare]) assert.doesNotMatch(src, /restoreProject|saveActiveProject|projects\.|folderSync|writeProject|localStorage\.setItem\(\s*['"]draftline\.(?!compareMode)|set\(|setBeats/);
   });
   it('a chosen file is parsed in memory (parseBackup) and handed on; it is not restored', () => {
-    assert.match(modal, /parseBackup\(await file\.text\(\)\)/);
+    assert.match(modal, /parseBackup\(text\)/);
     assert.doesNotMatch(modal, /restoreBackup|openAsNewProject/);
     assert.match(modal, /Compare a file without adding it to your library\./);
     assert.match(modal, /Possibly related/);

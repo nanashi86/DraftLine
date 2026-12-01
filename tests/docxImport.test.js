@@ -42,7 +42,7 @@ describe('.docx import: Word paragraphs → lines → elements', () => {
 describe('Import dialog and File ▾ → Open… take .docx', () => {
   const modal = read('components/ImportModal.jsx');
   it('accepts Word, Final Draft, Fountain, text and backups', () => {
-    assert.match(modal, /const ACCEPT = '\.docx,\.fdx,\.fountain,\.txt,\.draftline,application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document';/);
+    assert.match(modal, /const ACCEPT = `\.docx,\.fdx,\.fountain,\.txt,\$\{BACKUP_ACCEPT\},application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document`;/);
     assert.match(modal, /accept=\{ACCEPT\}/);
   });
   it('the drop target says what it takes', () => {
@@ -57,12 +57,12 @@ describe('Import dialog and File ▾ → Open… take .docx', () => {
   });
   it('.fdx previews element by element; .draftline still restores; .doc / .pdf explain what to do', () => {
     assert.match(modal, /setText\(toFountain\(parsed\)\)/);
-    assert.match(modal, /\/\\\.draftline\$\/i\.test\(file\.name\)[\s\S]*onBackup/);
+    assert.match(modal, /onBackup\?\.\(raw, file\.name\)[\s\S]*\/\\\.draftline\$\/i\.test\(file\.name\)\) \{\s*await restore/);
     assert.match(modal, /older Word file \(\.doc\)/);
   });
   it('File ▾ → Open… takes a .docx and hands its text to the importer', () => {
     const app = read('App.jsx');
-    assert.match(app, /accept="\.fountain,\.spmd,\.txt,\.fdx,\.docx,\.draftline"/);
+    assert.match(app, /accept=\{`\.fountain,\.spmd,\.txt,\.fdx,\.docx,\$\{BACKUP_ACCEPT\}`\}/);
     assert.match(app, /if \(\/\\\.docx\$\/i\.test\(file\.name\)\) \{[\s\S]{0,300}setImportSeed\(\{ text: extracted, name: file\.name \}\)/);
   });
   it('mammoth is a pinned dependency', () => {

@@ -94,7 +94,7 @@ import { createTabSync, holdTabLock, newTabId, openTabs } from './lib/tabSync.js
 import { MIN_CHANGE_CHARS, TRASH_DAYS, createLocalSnapshots, scriptChange } from './lib/localSnapshots.js';
 import { CATEGORIES } from './lib/elements.js';
 import {
-  BACKUP_MIME, backupFileName, isBackupFile, mergeBackupDictionary, parseBackup, serializeBackup,
+  BACKUP_ACCEPT, BACKUP_MIME, NOT_A_BACKUP, backupFileName, isBackupFile, isOtherJson, looksLikeBackup, mergeBackupDictionary, parseBackup, serializeBackup,
 } from './lib/backup.js';
 import pkg from '../package.json';
 import { STYLES, STYLE_INFO, reconcileMarks } from './lib/formatting.js';
@@ -2369,8 +2369,14 @@ function Workspace({ boot }) {
         return;
       }
       const text = await file.text();
-      if (isBackupFile(file.name)) {
+      // A project file is recognised by its name or, since phones rename downloads (".draftline.json", ".txt"),
+      // by what is inside; either way parseBackup validates it and a damaged one reports an error, never a script.
+      if (isBackupFile(file.name) || looksLikeBackup(text)) {
         await restoreBackup(text, file.name, { toastErrors: true });
+        return;
+      }
+      if (isOtherJson(file.name, text)) {
+        notify(NOT_A_BACKUP);
         return;
       }
       // Plain .txt scripts (Docs/Word exports) go through the importer so they can be previewed.
@@ -3623,7 +3629,7 @@ function Workspace({ boot }) {
             <span className="file-menu">
               <Menu label="File" className="btn btn-file" items={fileItems} title="New, Open, Import, Title Page · Export · Backup" />
             </span>
-            <input ref={fileInputRef} type="file" accept=".fountain,.spmd,.txt,.fdx,.docx,.draftline" hidden onChange={openFile} />
+            <input ref={fileInputRef} type="file" accept={`.fountain,.spmd,.txt,.fdx,.docx,${BACKUP_ACCEPT}`} hidden onChange={openFile} />
           </div>
 
           {/* 2 · Middle zone: File ▾, then the element & formatting tools */}

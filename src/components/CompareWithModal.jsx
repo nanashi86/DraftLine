@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Dialog } from './Snapshots.jsx';
-import { isBackupFile, parseBackup } from '../lib/backup.js';
+import { BACKUP_ACCEPT, isBackupFile, looksLikeBackup, parseBackup } from '../lib/backup.js';
 import { relativeTime } from '../lib/projectStorage.js';
 import { sharedDate } from '../lib/relatedScripts.js';
 import './CompareWithModal.css';
@@ -55,14 +55,17 @@ export default function CompareWithModal({ loadChoices, onScript, onFile, onSnap
     e.target.value = '';
     if (!file) return;
     setError(null);
-    if (!isBackupFile(file.name)) {
-      setError('Choose a .draftline file (File → Backup Project or Share a Copy makes one).');
-      return;
-    }
     setBusy(true);
     try {
-      const parsed = parseBackup(await file.text());
-      onFile({ title: parsed.record.title?.trim() || file.name.replace(/\.draftline$/i, ''), script: parsed.record.script, fileName: file.name });
+      const text = await file.text();
+      // A project file is recognised by its name or by what is inside (phones rename downloads), then fully validated.
+      if (!isBackupFile(file.name) && !looksLikeBackup(text)) {
+        setError('Choose a DraftLine project file (File → Backup Project or Share a Copy makes one).');
+        setBusy(false);
+        return;
+      }
+      const parsed = parseBackup(text);
+      onFile({ title: parsed.record.title?.trim() || file.name.replace(/\.draftline(\.json|\.txt)?$/i, ''), script: parsed.record.script, fileName: file.name });
     } catch (err) {
       setError(err.message);
       setBusy(false);
@@ -118,7 +121,7 @@ export default function CompareWithModal({ loadChoices, onScript, onFile, onSnap
         )}
         {choices && rows.length === 0 && <p className="cw-note">{notes ? 'You have no other scripts here yet. A returned file can still be chosen.' : 'You have no other scripts here yet. A snapshot or a file can still be compared.'}</p>}
         {error && <p className="cw-error" role="alert">{error}</p>}
-        <input ref={fileRef} type="file" accept=".draftline" hidden onChange={readFile} data-testid="cw-file" />
+        <input ref={fileRef} type="file" accept={BACKUP_ACCEPT} hidden onChange={readFile} data-testid="cw-file" />
       </div>
       <footer className="cw-foot">
         <button type="button" className="btn" onClick={onClose} disabled={busy}>Cancel</button>
