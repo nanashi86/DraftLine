@@ -25,7 +25,12 @@ export default function ShareCopyModal({ counts, onDownload, onClose }) {
     ? `${plural(counts.characters, 'character', 'characters')}, Story DNA and notes`
     : 'Story DNA and notes';
   const options = [
-    { id: 'notes', title: 'Margin notes', has: counts.notes > 0, text: plural(counts.notes, 'note', 'notes') },
+    {
+      id: 'notes',
+      title: 'Margin notes',
+      has: counts.notes > 0,
+      text: `${plural(counts.notes, 'note', 'notes')}${counts.signedNotes > 0 ? '. Names you signed notes with go with them' : ''}`,
+    },
     { id: 'snapshots', title: 'Snapshots and earlier drafts', has: counts.snapshots > 0, text: plural(counts.snapshots, 'snapshot', 'snapshots') },
     { id: 'bible', title: 'Story Bible and characters', has: counts.bible, text: bibleText },
     { id: 'board', title: 'Scene Board', has: counts.cards > 0, text: plural(counts.cards, 'card', 'cards') },

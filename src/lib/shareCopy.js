@@ -4,7 +4,7 @@
 //
 // Always included: the script, the title page and its formatting. Optional (all off by default,
 // and never remembered, since every copy may go to someone different):
-//   notes      — margin notes (block.note, noteAt, noteLog)
+//   notes      — margin notes (block.note, noteAt, noteLog, noteDone, noteBy)
 //   snapshots  — Snapshots (project.revisions). A snapshot that goes carries only the parts that
 //                were ticked: with "notes" off its script has no margin notes, with "bible" off it
 //                has no Story Bible, and so on, so nothing excluded hides inside an included one.
@@ -42,7 +42,7 @@ const hasContent = (v, key = '') => {
   if (v && typeof v === 'object') return Object.entries(v).some(([k, x]) => hasContent(x, k));
   return false;
 };
-const NOTE_FIELDS = ['note', 'noteAt', 'noteLog'];
+const NOTE_FIELDS = ['note', 'noteAt', 'noteLog', 'noteDone', 'noteBy'];
 // Every field a script element has today: its identity, text and formatting (`underline` is the older
 // form of marks.u), the dual-dialogue flag, and the margin note with its history. Anything else on an
 // element, such as a field a newer DraftLine adds, stays behind until it is named here on purpose.
@@ -103,6 +103,7 @@ export function shareCounts(record) {
     || hasContent(normalizeStoryDna(r.storyDna));
   return {
     notes: (r.script || []).filter((b) => typeof b?.note === 'string' && b.note.trim()).length,
+    signedNotes: (r.script || []).filter((b) => typeof b?.note === 'string' && b.note.trim() && typeof b.noteBy === 'string' && b.noteBy.trim()).length,
     snapshots: (r.revisions || []).length,
     characters,
     bible: bibleHas,

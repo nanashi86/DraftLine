@@ -6,6 +6,15 @@ All notable changes to DraftLine are recorded here. The format follows [Keep a C
 
 ### Added
 
+- **Resolve and reopen margin notes.** A note can be marked **Resolved** instead of deleted: it keeps its text and
+  history and moves to a **Resolved** list (an **Open / Resolved** switch in the Margin Notes drawer appears once you
+  have one, and ‹ › follow the list you are on); its margin marker becomes a dashed outline, and **Reopen** puts it back.
+  Each is one Undo step, and editing a resolved note doesn't reopen it. Resolved notes are left out of Final Draft
+  exports (open notes only; the dialog says how many of each) and are kept in backups, snapshots and, with notes ticked,
+  Share a Copy. The status bar and ⋮ menu count open notes.
+- **Optional note signature.** **Sign my notes…** at the foot of the Margin Notes drawer adds a name or initials to notes
+  you start from then on. It is kept on this device only, is never required, and doesn't change existing notes. Share a
+  Copy mentions it when the notes you're sharing carry names.
 - **Scene commands in the Scenes list.** Every scene has a **⋯** menu with **Cut, Copy, Paste, Duplicate and Delete Scene**
   (with Ctrl/⌘ shortcuts that work only while a scene row has focus; the Title Page row pastes before Scene 1). Pasted
   and duplicated scenes get new ids and, within the same script, keep the margin notes' current text and the Plan

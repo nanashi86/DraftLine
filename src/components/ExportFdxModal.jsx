@@ -8,9 +8,10 @@ const ICON = { size: 15, strokeWidth: 1.75, 'aria-hidden': true };
  * File → Final Draft: a compact dialog before the .fdx downloads (the same shape as Export PDF).
  * One choice: include margin notes as Final Draft Script Notes. Off by default, since margin notes
  * are private editorial notes; the choice is saved with the script (meta.fdxIncludeNotes).
- *   noteCount — how many margin notes the script has (the option is disabled when there are none)
+ *   noteCount — how many open margin notes the script has (the option is disabled when there are none)
+ *   resolvedCount — resolved notes: they never go into the export
  */
-export default function ExportFdxModal({ includeNotes, noteCount = 0, onChange, onDownload, onClose }) {
+export default function ExportFdxModal({ includeNotes, noteCount = 0, resolvedCount = 0, onChange, onDownload, onClose }) {
   const dialogRef = useRef(null);
 
   useEffect(() => {
@@ -46,8 +47,8 @@ export default function ExportFdxModal({ includeNotes, noteCount = 0, onChange, 
             <b>Include margin notes (as Final Draft Script Notes)</b>
             <small>
               {none
-                ? 'This script has no margin notes.'
-                : `${noteCount} ${noteCount === 1 ? 'note' : 'notes'} in this script. Leave unchecked when the script goes to readers, contests or productions.`}
+                ? (resolvedCount ? 'This script has no open margin notes. Resolved notes are never exported.' : 'This script has no margin notes.')
+                : `${noteCount} open ${noteCount === 1 ? 'note' : 'notes'}${resolvedCount ? ` (${resolvedCount} resolved ${resolvedCount === 1 ? 'note stays' : 'notes stay'} out)` : ''}. Leave unchecked when the script goes to readers, contests or productions.`}
             </small>
           </span>
         </label>

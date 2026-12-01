@@ -28,7 +28,7 @@ export function sceneBlocks(blocks, sceneId) {
 
 /**
  * Fresh copies of a scene's blocks: new ids all through.
- *   notes 'current' — keep each note's current text (and when it changed), drop its history
+ *   notes 'current' — keep each note's current text, when it changed, whether it is resolved and who signed it; drop its history
  *   notes 'none'    — script only: no margin notes at all (a copy into another project)
  * A copied heading is marked `copied: true`: the one small stored field that keeps a Board card whose scene was
  * deleted from relinking to a copy with the same heading text (it survives saving, snapshots and backups).
@@ -41,6 +41,8 @@ export function freshCopy(chunk, { notes = 'current' } = {}) {
     if (notes === 'none') {
       delete out.note;
       delete out.noteAt;
+      delete out.noteDone;
+      delete out.noteBy;
     }
     return out;
   });

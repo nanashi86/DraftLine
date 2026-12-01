@@ -154,6 +154,10 @@ Title page fields accept the same Markdown emphasis on the cover, in print and i
 - Annotated lines get a small yellow marker in the left margin; click it to open the **Margin Notes** drawer: the line
   it belongs to, the note editor, its **History** (earlier versions, each restorable), and every note in the script
   (‹ › step between them). The status bar's "N notes" and ⋮ → Margin Notes open it too; **Esc** returns to the script.
+- **Resolve** a note when it's dealt with: it stays in the script, with its history, under **Resolved** (an Open / Resolved
+  switch appears once you have one), its marker turns to a dashed outline, and **Reopen** brings it back. Resolved notes
+  never go into a Final Draft export, but backups, snapshots and Share a Copy (when notes are ticked) keep them.
+  **Sign my notes…** (drawer foot) is an optional name kept on this device and stamped on notes you write afterwards.
 - Notes never count as lines, never change page breaks, and **stay out of what you hand over**: not in print, PDFs or
   .fountain, and in .fdx only if you tick **Include margin notes**. They're kept in .draftline backups (the whole project). Fountain `[[notes]]` and Final Draft `<ScriptNote>`s
   you import still arrive as margin notes.

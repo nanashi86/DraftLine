@@ -67,7 +67,8 @@ import NotesDrawer from './components/NotesDrawer.jsx';
 import CueBioCard from './components/CueBioCard.jsx';
 import { RestorePrompt, SnapshotPrompt, SnapshotsDrawer } from './components/Snapshots.jsx';
 import { addRevision, changedSince, createRevision, getRevision, partsOf, removeRevision } from './lib/revisions.js';
-import { endNoteSession, hasNote, restoreNoteVersion, setNoteText, startNote } from './lib/editorialNotes.js';
+import { adjacentNote, endNoteSession, hasNote, noteCounts, reopenNote, resolveNote, restoreNoteVersion, setNoteText, startNote } from './lib/editorialNotes.js';
+import { readSignature, saveSignature } from './lib/noteSignature.js';
 import { renameCharacter, revertRename } from './lib/renameCharacter.js';
 import {
   moveCardStep, placeCardForMovedScene, relinkSceneCards, renumberSceneCards, sceneNumbersOf,
@@ -401,6 +402,7 @@ function Workspace({ boot }) {
   const [compareId, setCompareId] = useState(null); // the snapshot open in Compare (read-only)
   const [noteId, setNoteId] = useState(null); // the element whose margin note the Notes drawer shows
   const noteSession = useRef(null); // { id, start } — the note's text when this editing stretch began
+  const [noteSig, setNoteSig] = useState(readSignature); // optional name on notes I write (this device only)
   const [dictOverrides, setDictOverrides] = useState(boot.dictionary || {}); // Glossary wording (all projects)
   // Folder sync: where scripts are kept (browser only, or browser + a linked folder).
   const sync = useSyncExternalStore(folderSync.subscribe, folderSync.getState);
@@ -1085,15 +1087,38 @@ function Workspace({ boot }) {
     const b = latest.current.blocks.find((x) => x.id === id);
     if (!b) return;
     if (!noteSession.current) noteSession.current = { id, start: hasNote(b) ? b.note : null };
-    const next = startNote(b, { quote });
+    const next = startNote(b, { quote, by: noteSig });
     if (next !== b) set((prev) => prev.map((x) => (x.id === id ? next : x)), `note:${id}`);
     setNoteId(id);
     setDock('notes');
-  }, [endNoteEditing, set]);
+  }, [endNoteEditing, set, noteSig]);
 
   const changeNote = useCallback((id, text) => {
     set((prev) => prev.map((b) => (b.id === id ? setNoteText(b, text) : b)), `note:${id}`);
   }, [set]);
+
+  const signNotes = useCallback((name) => setNoteSig(saveSignature(name)), []);
+
+  /** Resolve a note (one undo step), then move on to the next open note, or back to the list when none is left. */
+  const resolveNoteById = useCallback((id) => {
+    endNoteEditing();
+    const b = latest.current.blocks.find((x) => x.id === id);
+    if (!b || resolveNote(b) === b) return;
+    const after = latest.current.blocks.map((x) => (x.id === id ? resolveNote(x) : x));
+    const next = adjacentNote(after, id, 1, 'open');
+    set((prev) => prev.map((x) => (x.id === id ? resolveNote(x) : x)));
+    if (next) {
+      openNote(next);
+      editorRef.current?.revealBlock?.(next);
+    } else setNoteId(null);
+    notify('Note resolved · it’s under Resolved · Ctrl+Z to undo');
+  }, [endNoteEditing, set, openNote, notify]);
+
+  const reopenNoteById = useCallback((id) => {
+    endNoteEditing();
+    set((prev) => prev.map((x) => (x.id === id ? reopenNote(x) : x)));
+    notify('Note reopened · Ctrl+Z to undo');
+  }, [endNoteEditing, set, notify]);
 
   const deleteNote = useCallback((id) => {
     if (noteSession.current?.id === id) noteSession.current = null;
@@ -1135,7 +1160,8 @@ function Workspace({ boot }) {
   const density = useMemo(() => actionDensity(blocks, lineMap), [blocks, lineMap]);
   const [densityMode, setDensityMode] = useState(false);
   const [densityIndex, setDensityIndex] = useState(-1); // which skim risk the stepper is on (-1: none yet)
-  const noteCount = useMemo(() => blocks.filter((b) => hasNote(b) && b.note.trim()).length, [blocks]);
+  // Counts in the status bar and menu are open notes; resolved ones are in the drawer under Resolved.
+  const { open: noteCount, resolved: resolvedNoteCount } = useMemo(() => noteCounts(blocks), [blocks]);
   // Format Doctor support line (lib/supportTips.js): decided when the report opens clean, or when a
   // fix in it resolves the last finding, and at most every 30 days. "Clean" means no findings at
   // all, ignored ones included: Ignore hides a finding, it doesn't resolve it.
@@ -3985,7 +4011,7 @@ function Workspace({ boot }) {
                     setDock((d) => openDock(d, 'notes'));
                   }
                 }}
-                title="Margin notes — private: not in PDF or Fountain, kept in Backup Project"
+                title={`Margin notes${resolvedNoteCount ? ` (${resolvedNoteCount} resolved)` : ''} — private: not in PDF or Fountain, kept in Backup Project`}
               >
                 {noteCount} {noteCount === 1 ? 'note' : 'notes'}
               </button>
@@ -4253,6 +4279,8 @@ function Workspace({ boot }) {
           noteId={noteId}
           pageOf={layout.pageOfBlock}
           projectTitle={meta.title}
+          signature={noteSig}
+          onSign={signNotes}
           onSelect={(id) => {
             openNote(id);
             editorRef.current?.revealBlock?.(id);
@@ -4260,6 +4288,8 @@ function Workspace({ boot }) {
           onChange={changeNote}
           onDelete={deleteNote}
           onRestoreVersion={restoreNote}
+          onResolve={resolveNoteById}
+          onReopen={reopenNoteById}
           onJump={(id) => editorRef.current?.focusBlock(id)}
           onClose={closeNotes}
         />
@@ -4415,7 +4445,8 @@ function Workspace({ boot }) {
         {fdxOpen && (
           <ExportFdxModal
             includeNotes={!!meta.fdxIncludeNotes}
-            noteCount={blocks.filter((b) => b.note?.trim()).length}
+            noteCount={noteCount}
+            resolvedCount={resolvedNoteCount}
             onChange={setFdxNotes}
             onClose={() => setFdxOpen(false)}
             onDownload={() => {

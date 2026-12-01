@@ -11,13 +11,16 @@ function join(a, b) {
   return withMarks({ ...withoutNote(a), text: a.text + b.text, ...mergeNotes(a, b) }, concatMarks(a.marks, a.text.length, b.marks));
 }
 
+// Joined notes stay resolved only if every note that joined was: a still-open note is never hidden by a resolved one.
 function mergeNotes(a, b) {
-  const notes = [a.note, b.note].map((n) => (n || '').trim()).filter(Boolean);
-  return notes.length ? { note: notes.join('\n') } : {};
+  const parts = [a, b].filter((x) => (x.note || '').trim());
+  if (!parts.length) return {};
+  const done = parts.every((x) => Number.isFinite(x.noteDone));
+  return { note: parts.map((x) => x.note.trim()).join('\n'), ...(done ? { noteDone: Math.max(...parts.map((x) => x.noteDone)) } : {}) };
 }
 
 function withoutNote(block) {
-  const { note: _n, ...rest } = block; // eslint-disable-line no-unused-vars
+  const { note: _n, noteDone: _d, ...rest } = block; // eslint-disable-line no-unused-vars
   return rest;
 }
 

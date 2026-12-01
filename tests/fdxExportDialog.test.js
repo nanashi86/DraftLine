@@ -20,11 +20,13 @@ describe('File → Final Draft: Export Final Draft dialog', () => {
   });
   it('says how many notes there are, and is disabled with none', () => {
     assert.match(modal, /'This script has no margin notes\.'/);
-    assert.match(modal, /\$\{noteCount\} \$\{noteCount === 1 \? 'note' : 'notes'\} in this script\./);
+    // Phase 7A: only open notes count and can be exported; resolved ones are named and stay out.
+    assert.match(modal, /Resolved notes are never exported\./);
+    assert.match(modal, /\$\{noteCount\} open \$\{noteCount === 1 \? 'note' : 'notes'\}/);
   });
   it('File → Final Draft opens it; Download exports with the saved choice', () => {
     assert.match(app, /onFdx: \(\) => setFdxOpen\(true\),/);
-    assert.match(app, /<ExportFdxModal\s*includeNotes=\{!!meta\.fdxIncludeNotes\}\s*noteCount=\{blocks\.filter\(\(b\) => b\.note\?\.trim\(\)\)\.length\}\s*onChange=\{setFdxNotes\}\s*onClose=\{\(\) => setFdxOpen\(false\)\}\s*onDownload=\{\(\) => \{\s*setFdxOpen\(false\);\s*exportFDX\(\);/);
+    assert.match(app, /<ExportFdxModal\s*includeNotes=\{!!meta\.fdxIncludeNotes\}\s*noteCount=\{noteCount\}\s*resolvedCount=\{resolvedNoteCount\}\s*onChange=\{setFdxNotes\}\s*onClose=\{\(\) => setFdxOpen\(false\)\}\s*onDownload=\{\(\) => \{\s*setFdxOpen\(false\);\s*exportFDX\(\);/);
     assert.match(app, /toFDX\(\{ meta, blocks \}, \{ includeNotes: !!meta\.fdxIncludeNotes \}\)/);
     assert.match(app, /const setFdxNotes = \(on\) => setMeta\(\(m\) => \(\{ \.\.\.m, fdxIncludeNotes: on \}\)\);/);
   });

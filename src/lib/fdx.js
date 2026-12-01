@@ -116,7 +116,7 @@ const styleOf = (b) => (b.type === 'format_cue' ? 'Bold' : '');
  *                  plain export never carries them. A note on an empty line keeps that line.
  */
 export function toFDX({ meta = {}, blocks }, { includeNotes = false } = {}) {
-  const hasNote = (b) => includeNotes && !!b.note?.trim();
+  const hasNote = (b) => includeNotes && !!b.note?.trim() && !Number.isFinite(b.noteDone); // resolved notes stay out of the export
   const kept = blocks.filter((b) => (b.text.trim() !== '' && b.text.trim() !== '()') || hasNote(b));
   let sceneNo = 0;
   let noteId = 0;

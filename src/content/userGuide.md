@@ -177,6 +177,10 @@ Select text and press {{key:Ctrl+B}} (bold), {{key:Ctrl+I}} (italic), {{key:Ctrl
 
 {{key:Alt+N}} opens a private margin note for the current line. Selected words are quoted into the note. Notes open in the Notes drawer (**⋮ → Margin Notes**). They're never printed and aren't in PDF or Fountain files; a Final Draft export includes them only if you tick **Include margin notes**. **Backup Project** keeps them, since it's the whole project.
 
+**Resolve** a note when you've dealt with it. It stays in the script with its text and history, and moves from **Open** to **Resolved**; its margin marker turns from yellow to a dashed outline. The **Open · 3 / Resolved · 2** switch at the top of the drawer appears once you have resolved a note, and ‹ › step through whichever list is showing. Open a resolved note and press **Reopen** to bring it back. Editing a resolved note doesn't reopen it, **Delete note** is still there for removing one for good, and each Resolve or Reopen is one Undo step. The counts are notes, one per annotated line. The status bar and ⋮ menu count open notes.
+
+At the foot of the drawer, **Sign my notes…** lets you add a name or initials (optional). It's kept on this device only, put on notes you start from then on, and shown beside them; existing notes aren't changed. A signed note keeps its name if you share it: **Share a Copy** says so when your notes carry names.
+
 ### Table Read
 
 **⋮ → Table Read…** (in Write) reads your script aloud with your computer's own voices: the narrator reads scene headings and action, and each speaking character gets a voice of their own. A small player appears above the status bar; nothing plays until you press **Play**, and you can keep writing while it reads.
@@ -503,7 +507,7 @@ Both come from **File ▾ → Export Planning & Production**, in Write or Plan, 
 
 ### Final Draft (.fdx)
 
-**File → Final Draft** opens **Export Final Draft** before the file downloads. **Include margin notes (as Final Draft Script Notes)** puts each margin note on its line as a Final Draft Script Note, so a Final Draft user sees it in their Notes. It's off by default, because margin notes are your private notes: leave it unchecked when the script goes to readers, contests or productions. The choice is saved with the script. Opening an .fdx brings its Script Notes in as margin notes.
+**File → Final Draft** opens **Export Final Draft** before the file downloads. **Include margin notes (as Final Draft Script Notes)** puts each margin note on its line as a Final Draft Script Note, so a Final Draft user sees it in their Notes. It's off by default, because margin notes are your private notes: leave it unchecked when the script goes to readers, contests or productions. Only open notes are exported; resolved notes always stay out (Backup Project and snapshots still keep them). The choice is saved with the script. Opening an .fdx brings its Script Notes in as margin notes.
 
 **What doesn't carry over to Final Draft:**
 

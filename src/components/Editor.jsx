@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import AutoTextarea from './AutoTextarea.jsx';
 import { pasteIntoAction, pasteParagraphs } from '../lib/pasteAction.js';
-import { hasNote } from '../lib/editorialNotes.js';
+import { hasNote, isResolved } from '../lib/editorialNotes.js';
 import { linePxFor } from '../lib/zoom.js';
 import { lockedKeyAction } from '../lib/lock.js';
 import { revealAndPulse } from '../lib/reveal.js';
@@ -188,6 +188,7 @@ function marginStyle(lines, gaps) {
  */
 function NoteMarker({ block, open, onOpen }) {
   const noted = hasNote(block);
+  const done = isResolved(block);
   const text = noted ? block.note.trim() : '';
   const preview = noted ? (text ? text.split('\n')[0] : 'Empty note') : '';
   const open_ = (e) => {
@@ -197,9 +198,9 @@ function NoteMarker({ block, open, onOpen }) {
   return (
     <button
       type="button"
-      className={noted ? `note-mark${open ? ' is-open' : ''}` : 'note-add'}
-      title={noted ? `Note: ${preview}  ·  Alt+N` : 'Add a margin note  ·  Alt+N'}
-      aria-label={noted ? `Margin note: ${preview}` : 'Add a margin note'}
+      className={noted ? `note-mark${open ? ' is-open' : ''}${done ? ' is-resolved' : ''}` : 'note-add'}
+      title={noted ? `${done ? 'Resolved note' : 'Note'}: ${preview}  ·  Alt+N` : 'Add a margin note  ·  Alt+N'}
+      aria-label={noted ? `${done ? 'Resolved margin note' : 'Margin note'}: ${preview}` : 'Add a margin note'}
       aria-expanded={noted ? open : undefined}
       tabIndex={noted ? 0 : -1}
       onMouseDown={(e) => e.preventDefault()}

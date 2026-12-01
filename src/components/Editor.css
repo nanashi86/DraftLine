@@ -327,6 +327,12 @@
 .note-mark svg path + path { fill: none; stroke: #fbe9a0; stroke-width: 0.9; }
 .note-mark:hover,
 .note-mark.is-open { background: #f7d95a; color: #5e4905; box-shadow: 0 0 0 2px color-mix(in srgb, #f7d95a 45%, transparent); }
+/* A resolved note: the same marker, hollow and dashed. Still there, no longer asking for attention. */
+.note-mark.is-resolved { border: 1px dashed #9a9890; background: transparent; color: #8a867e; }
+.note-mark.is-resolved svg { stroke: #8a867e; fill: none; }
+.note-mark.is-resolved svg path + path { stroke: #8a867e; }
+.note-mark.is-resolved:hover,
+.note-mark.is-resolved.is-open { background: color-mix(in srgb, #9a9890 18%, transparent); color: #6e6a64; box-shadow: none; }
 .note-mark:focus-visible,
 .note-add:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* ＋ appears only while you hover the line (or the gutter beside it). */
