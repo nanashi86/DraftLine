@@ -49,8 +49,9 @@
 .plan-seg .seg-btn { display: inline-flex; align-items: center; gap: 6px; }
 .btn-plan-fold:disabled { opacity: 0.45; cursor: default; }
 .file-menu .menu-pop { min-width: 300px; } /* one line per item: "Spreadsheet Outline  .csv" */
-/* The File list is taller than a short window: it scrolls inside the window instead of running under the status bar. */
-.file-menu .menu-pop {
+/* A top-bar list (File, ⋮ More, the brand menu) taller than a short window scrolls inside the window instead of
+   running under the status bar. */
+.bar .menu-pop {
   max-height: calc(100vh - var(--bar-h) - var(--status-h) - 14px);
   max-height: calc(100dvh - var(--bar-h) - var(--status-h) - 14px);
   overflow-y: auto;
