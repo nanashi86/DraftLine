@@ -70,6 +70,7 @@ import CueBioCard from './components/CueBioCard.jsx';
 import { RestorePrompt, SnapshotPrompt, SnapshotsDrawer } from './components/Snapshots.jsx';
 import { addRevision, changedSince, createRevision, getRevision, partsOf, removeRevision } from './lib/revisions.js';
 import { applyImport, feedbackCounts, removeReview, reopenReview, resolveReview } from './lib/reviewFeedback.js';
+import { waitingUnder } from './lib/selectiveRestore.js';
 import { adjacentNote, endNoteSession, hasNote, noteCounts, reopenNote, resolveNote, restoreNoteVersion, setNoteText, startNote } from './lib/editorialNotes.js';
 import { readSignature, saveSignature } from './lib/noteSignature.js';
 import { cleanReceived, sortForCompare } from './lib/relatedScripts.js';
@@ -1960,6 +1961,32 @@ function Workspace({ boot }) {
     const library = await projects.getAllProjects();
     return sortForCompare(s.blocks, s.projectId, library);
   }, []);
+
+  // ---- Selective restore inside Compare (components/SnapshotCompare.jsx, lib/selectiveRestore.js) ----
+  // One whole element, or one whole deleted scene, from the other side into the open script: script text only,
+  // one undo step each. Board, Plan, schedule, budget, title page, Story Bible and notes are never touched.
+  const compareRestore = useMemo(() => ({
+    blocked: isLocked ? 'you are Viewing. Turn Editing back on to change the script.' : projectLocked ? 'this script is locked. Unlock it in Projects to change it.' : null,
+    // The one evidence a deleted scene was ever part of THIS project: a snapshot of it that has the heading.
+    historyFor: (sceneId) => {
+      for (let i = allSnapshots.length - 1; i >= 0; i--) {
+        const r = allSnapshots[i];
+        if (Array.isArray(r.script) && r.script.some((b) => b.id === sceneId && b.type === 'scene')) return r.label;
+      }
+      return null;
+    },
+    waitingFor: (sceneId) => waitingUnder(sceneId, { production, beats }),
+    apply: (fn) => {
+      const s = latest.current;
+      if (s.viewOnly || s.projectLocked) return { error: 'The script can’t be changed right now.' };
+      const r = fn(s.blocks);
+      if (!r || r.error || !r.blocks || r.blocks === s.blocks) return r || { error: 'Nothing was changed.' };
+      endNoteEditing();
+      set(r.blocks);
+      return r;
+    },
+    undo: () => undo(),
+  }), [isLocked, projectLocked, allSnapshots, production, beats, set, undo, endNoteEditing]);
 
   // ---- Bring in Notes… (File menu): reviewers' margin notes from a returned copy (lib/reviewFeedback.js) ----
   // The returned copy is only read. What is written is `reviewNotes` on elements that exist here, in one undo step.
@@ -4398,6 +4425,7 @@ function Workspace({ boot }) {
               key={compareId}
               revision={getRevision(allSnapshots, compareId)}
               current={blocks}
+              restore={compareRestore}
               onClose={() => setCompareId(null)}
             />
           </Suspense>
@@ -4441,6 +4469,7 @@ function Workspace({ boot }) {
               key={`${compareOther.kind}:${compareOther.title}`}
               other={compareOther}
               current={blocks}
+              restore={compareRestore}
               onClose={() => setCompareOther(null)}
             />
           </Suspense>

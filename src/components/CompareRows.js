@@ -3,7 +3,8 @@
 // or side by side (the snapshot on the left, the current draft on the right).
 //
 // Plain createElement rather than JSX so node:test can render it as is (react-dom/server).
-// Read-only: it shows copies of text; the only thing it can do is open a folded stretch.
+// It shows copies of text and changes nothing itself: it can open a folded stretch, and, when the window
+// offers selective restore (lib/selectiveRestore.js), draw the one action a row has and report its click.
 
 import { createElement as h, Fragment } from 'react';
 import { ELEMENT_META } from '../lib/screenplay.js';
@@ -57,12 +58,50 @@ function fold(r, onOpenFold) {
   );
 }
 
-function unifiedRow(r) {
+/**
+ * The one action a row offers (selective restore), under the row: a small outlined button, or, where none is
+ * possible, one quiet line saying why. ctx: { actionFor(row), onAction(row, action), busy }.
+ */
+function actionBar(r, ctx) {
+  const a = ctx?.actionFor?.(r);
+  if (!a) return null;
+  if (a.kind === 'moved') return h('div', { className: 'df-act is-moved', key: `act-${r.index}` }, h('span', { className: 'df-hint' }, a.hint));
+  const hint = a.disabled && !a.blocked ? a.hint : a.kind === 'scene' && a.where ? `A whole scene · ${a.count} ${a.count === 1 ? 'element' : 'elements'} · ${a.where}` : '';
+  const snippet = (r.old?.text || r.new?.text || '').trim().slice(0, 60);
+  return h(
+    'div',
+    { className: 'df-act', key: `act-${r.index}` },
+    hint && h('span', { className: 'df-hint' }, hint),
+    h(
+      'button',
+      {
+        type: 'button',
+        className: 'btn df-act-btn',
+        disabled: a.disabled || !!ctx.busy,
+        'data-act': a.kind,
+        'aria-label': snippet ? `${a.label} — ${snippet}` : a.label, // starts with the visible words, then which line
+        onClick: () => ctx.onAction?.(r, a),
+      },
+      a.label,
+    ),
+  );
+}
+
+function unifiedRow(r, ctx) {
   const b = r.new || r.old;
   const pieces = r.kind === 'change' ? r.words : sidePieces(r, r.new ? 'new' : 'old');
   return h(
+    Fragment,
+    { key: r.index },
+    unifiedBody(r, b, pieces),
+    actionBar(r, ctx),
+  );
+}
+
+function unifiedBody(r, b, pieces) {
+  return h(
     'div',
-    { className: `df-row is-${r.kind}`, key: r.index, 'data-kind': r.kind },
+    { className: `df-row is-${r.kind}`, 'data-kind': r.kind },
     h('span', { className: 'df-mark', 'aria-hidden': 'true' }, MARK[r.kind]),
     h(
       'div',
@@ -87,13 +126,18 @@ function side(r, which) {
   );
 }
 
-function splitRow(r) {
+function splitRow(r, ctx) {
   return h(
-    'div',
-    { className: `df-row df-pair is-${r.kind}`, key: r.index, 'data-kind': r.kind },
-    side(r, 'old'),
-    h('span', { className: 'df-mark', 'aria-hidden': 'true' }, MARK[r.kind]),
-    side(r, 'new'),
+    Fragment,
+    { key: r.index },
+    h(
+      'div',
+      { className: `df-row df-pair is-${r.kind}`, 'data-kind': r.kind },
+      side(r, 'old'),
+      h('span', { className: 'df-mark', 'aria-hidden': 'true' }, MARK[r.kind]),
+      side(r, 'new'),
+    ),
+    actionBar(r, ctx),
   );
 }
 
@@ -101,8 +145,9 @@ function splitRow(r) {
  * rows: foldRows(diffScripts(…).rows) — elements plus { kind: 'fold' } markers.
  * mode: 'unified' | 'split'. oldLabel / newLabel name the two sides (split view's headings).
  */
-export function CompareRows({ rows, mode = 'unified', oldLabel = 'Snapshot', newLabel = 'Current draft', onOpenFold }) {
+export function CompareRows({ rows, mode = 'unified', oldLabel = 'Snapshot', newLabel = 'Current draft', onOpenFold, actionFor, onAction, busy = false }) {
   const split = mode === 'split';
+  const ctx = actionFor ? { actionFor, onAction, busy } : null;
   return h(
     'div',
     { className: `df-rows is-${split ? 'split' : 'unified'}`, 'data-mode': split ? 'split' : 'unified' },
@@ -113,6 +158,6 @@ export function CompareRows({ rows, mode = 'unified', oldLabel = 'Snapshot', new
       h('span', { className: 'df-mark' }),
       h('div', { className: 'df-side is-new' }, newLabel),
     ),
-    rows.map((r) => (r.kind === 'fold' ? fold(r, onOpenFold) : split ? splitRow(r) : unifiedRow(r))),
+    rows.map((r) => (r.kind === 'fold' ? fold(r, onOpenFold) : split ? splitRow(r, ctx) : unifiedRow(r, ctx))),
   );
 }

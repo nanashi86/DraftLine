@@ -136,7 +136,8 @@ describe('A project file renamed by a phone still opens as a project', () => {
     await dialog.locator('input[type=file]').setInputFiles(F.damaged);
     assert.match(await dialog.locator('.im-error').innerText(), /damaged/);
     await dialog.locator('input[type=file]').setInputFiles(F.otherJson);
-    assert.match(await dialog.locator('.im-error').innerText(), /isn’t a DraftLine project file/);
+    // The file is read asynchronously and the previous error is still on screen: wait for the new one (a race in this test, not in the app).
+    await dialog.locator('.im-error', { hasText: /isn’t a DraftLine project file/ }).waitFor();
     await dialog.locator('input[type=file]').setInputFiles(F.text);
     await page.waitForTimeout(300);
     assert.equal(await dialog.locator('.im-error').count(), 0);
@@ -158,7 +159,7 @@ describe('A project file renamed by a phone still opens as a project', () => {
     await chooser.locator('[data-testid=cw-file]').setInputFiles(F.damagedTxt);
     assert.match(await chooser.locator('.cw-error').innerText(), /damaged/);
     await chooser.locator('[data-testid=cw-file]').setInputFiles(F.otherJson);
-    assert.match(await chooser.locator('.cw-error').innerText(), /Choose a DraftLine project file/);
+    await chooser.locator('.cw-error', { hasText: /Choose a DraftLine project file/ }).waitFor();
     await chooser.locator('[data-testid=cw-file]').setInputFiles(F.backupJson);
     await page.locator('dialog.sn-compare[open]').waitFor();
     await page.keyboard.press('Escape');

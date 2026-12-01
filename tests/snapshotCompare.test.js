@@ -207,12 +207,13 @@ describe('Compare lives in its own modal, off the writing canvas', () => {
     assert.match(list, /onClick=\{\(\) => onCompare\(r\.id\)\} aria-label=\{`Compare \$\{r\.label\} with the current draft`\}/);
     assert.match(app, /onCompare=\{\(id\) => setCompareId\(id\)\}/);
   });
-  it('a modal dialog, read-only, with an Inline / Side by Side toggle and Close Comparison', () => {
-    assert.match(modal, /<Dialog className="sn-compare" labelledBy="df-title" onClose=\{onClose\}>/);
+  it('a modal dialog, writing only through the restore prop (7D), with an Inline / Side by Side toggle and Close Comparison', () => {
+    assert.match(modal, /<Dialog className="sn-compare" labelledBy="df-title" onClose=\{\(\) => \(confirm \? setConfirm\(null\) : onClose\(\)\)\}>/);
     assert.match(modal, />Close Comparison<\/button>/);
     assert.match(modal, /aria-pressed=\{mode === 'unified'\}[^\n]*>Inline</);
     assert.match(modal, /aria-pressed=\{mode === 'split'\}[^\n]*>Side by Side</);
-    assert.doesNotMatch(modal, /onRestore|set\(|setBeats|projects\.|folderSync|writeProject/, 'nothing that writes');
+    assert.doesNotMatch(modal, /onRestore|setBeats|projects\.|folderSync|writeProject/, 'nothing that writes storage, the Board or the Plan');
+    assert.equal((modal.match(/restore\.(apply|undo)\(/g) || []).length, 2, 'the only ways in: restore.apply and restore.undo');
     assert.match(modal, /diffScriptsAsync\(swapped \? draft : before, swapped \? before : draft, \{ signal: ctrl\.signal \}\)/, 'off the main thread, cancelled on close');
     assert.match(modal, /const before = other \? other\.script : revision\.script;/, 'a snapshot still compares its own script');
   });

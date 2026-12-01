@@ -15,6 +15,13 @@ All notable changes to DraftLine are recorded here. The format follows [Keep a C
 
 ### Added
 
+- **Bring back one line or scene from Compare.** In Compare (a snapshot, another script or a file) each row where the other side
+  has something to bring offers one button: **Restore this line**, **Bring back**, **Bring back scene…** (**Use this version**,
+  **Add this line**, **Add scene…** for another script or file). Whole lines only, formatting included; each is one undo step
+  (an Undo sits in the window), and the comparison refreshes afterwards. Lines only in your draft and scenes that only moved
+  get no button; nothing is offered while Viewing or locked. Only script text changes: notes, Board, Plan, schedule, budget,
+  title page and Story Bible are untouched. A deleted scene asks first and is reconnected to its saved breakdown, shooting day and Board card
+  only when one of this script's own snapshots has it (otherwise it is a new scene); no card is renamed or moved and no planning data is overwritten.
 - **Bring in Notes….** File → Bring in Notes… brings a reviewer's margin notes back from the copy they returned (a script in
   Projects, or a `.draftline` file that is read and then forgotten). You review first (**Ready to add**, **The line
   changed**, **Not added**), then the chosen notes appear in Margin Notes under **From reviewers**, beside your own. Notes

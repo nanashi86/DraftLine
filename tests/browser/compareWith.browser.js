@@ -129,7 +129,7 @@ describe('A shared copy knows it is one', () => {
     const dlg = compare(page);
     await dlg.waitFor();
     assert.match(await dlg.locator('#df-title').innerText(), /^Compare “Harbor Light”$/);
-    assert.match(await dlg.locator('.df-title p').innerText(), /“Harbor Light” → your current draft\. Script only, read-only: nothing here changes either script\.$/);
+    assert.match(await dlg.locator('.df-title p').innerText(), /^“Harbor Light” compared with your current draft\. Restore lines or scenes into your draft; “Harbor Light” is never changed\.$/);
     await dlg.locator('.df-chip.is-change').waitFor();
     assert.match(await dlg.locator('.df-chip.is-change').innerText(), /~6 changed/);
     assert.ok(await dlg.locator('ins', { hasText: 'RETURNED_EDIT' }).count() > 0);
@@ -214,7 +214,7 @@ describe('File → Compare with…', () => {
     await dlg.getByRole('button', { name: 'Swap sides' }).click();
     await dlg.locator('.df-chip').first().waitFor();
     assert.deepEqual(await heads(), ['Current draft', 'Harbor Light']);
-    assert.match(await dlg.locator('.df-title p').innerText(), /^Your current draft → “Harbor Light”\./);
+    assert.match(await dlg.locator('.df-title p').innerText(), /^Your current draft compared with “Harbor Light”\./);
     assert.equal(await dlg.getByRole('button', { name: 'Swap sides' }).getAttribute('aria-pressed'), 'true');
     await dlg.getByRole('button', { name: 'Close Comparison' }).click();
     await page.waitForTimeout(1800);
@@ -241,7 +241,7 @@ describe('File → Compare with…', () => {
     const cmp = compare(page);
     await cmp.waitFor();
     assert.match(await cmp.locator('#df-title').innerText(), /^Compare “The Long Quiet”$/);
-    assert.match(await cmp.locator('.df-title p').innerText(), /read-only: nothing here changes either script, and the file isn’t added to your library\.$/);
+    assert.match(await cmp.locator('.df-title p').innerText(), /“The Long Quiet” is never changed and isn’t added to your library\.$/);
     await cmp.locator('.df-chip').first().waitFor();
     await cmp.getByRole('button', { name: 'Side by Side' }).click();
     assert.deepEqual(await cmp.locator('.df-heads .df-side').allInnerTexts(), ['File · Long-Quiet.draftline', 'Current draft']);

@@ -572,7 +572,9 @@ end with a similar line at most every 30 days. Both are throttled and muted per 
   if it *may be related* to a script you already have (matched locally by the lines they share; never stated as fact, and
   nothing about it is stored in what you share). **File ▾ → Compare with…** compares the open script, read-only, with
   another script, a snapshot or a `.draftline` file read in memory (never added to your library); related scripts are
-  listed first as **Possibly related**. Same Compare window as snapshots, plus **Swap sides**.
+  listed first as **Possibly related**. Same Compare window as snapshots, plus **Swap sides**. In Compare, **Restore this line**,
+  **Bring back** and **Bring back scene…** (**Use this version** / **Add this line** / **Add scene…** for another script or file)
+  take one whole line or scene into your open script as one undo step; script text only (`lib/selectiveRestore.js`).
 - **Bring in Notes…** (File ▾ → Backup & Sharing) — the way back from Share a Copy. A reviewer's margin notes, from a returned
   script in Projects or a `.draftline` file (read in memory, never added to your library), are listed for review first
   (**Ready to add**, **The line changed**, **Not added**), then added beside your own notes under **From reviewers** in Margin

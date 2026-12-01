@@ -163,8 +163,8 @@ describe('Phase 7B wiring: read-only, nothing added to the library', () => {
     assert.match(app, /This shared copy may be related to your existing project, ‘\{name\}\.’/);
     assert.match(app, /if \(received\) \{\s*const \{ related \} = sortForCompare\(record\.script, record\.id, library\);/);
   });
-  it('snapshot Compare is unchanged in what it shows when there is no `other`', () => {
-    assert.match(compare, /Snapshot from \{when\(revision\.timestamp\)\} → the current draft\./);
+  it('snapshot Compare still names the snapshot’s date and its two sides when there is no `other`', () => {
+    assert.match(compare, /Snapshot from \{when\(revision\.timestamp\)\}\./);
     assert.match(compare, /\[`Snapshot · \$\{revision\.label\}`, 'Current draft'\]/);
   });
   it('switching scripts closes the chooser and any open comparison', () => {
